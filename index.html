@@ -15,7 +15,7 @@
   body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; justify-content: center; background: var(--zemin); font-family: Inter, sans-serif; color: var(--yazi); }
   /* Ölçüler pencere genişliğiyle birlikte yumuşakça büyür (clamp + vw) */
   .ekran {
-    width: min(100%, clamp(320px, 30vw + 220px, 640px));
+    width: min(100%, 760px);
     min-height: 100vh;
     min-height: 100dvh;
     background: var(--ekran);
@@ -42,11 +42,36 @@
   .ucus .sure { font-size: clamp(14px, 0.4vw + 12px, 17px); font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .alt { position: sticky; bottom: 0; margin-top: auto; padding: 12px 0 4px; background: var(--ekran); }
   .basla:disabled { opacity: .5; cursor: default; }
+  /* Telefonda .sol kutusu yok sayılır, buton listenin altında kalır */
+  .sol { display: contents; }
+  .alt { order: 1; }
+  /* Geniş ekranda yatay düzen: solda başlık ve buton, sağda uçuş kartları */
+  @media (min-width: 900px) {
+    .ekran {
+      width: min(100%, 1680px);
+      display: grid;
+      grid-template-columns: minmax(300px, 0.75fr) 1.6fr;
+      align-items: start;
+      column-gap: clamp(32px, 4vw, 80px);
+      padding-top: 0; padding-bottom: 0;
+    }
+    .sol {
+      display: flex; flex-direction: column; gap: clamp(20px, 2.2vw, 32px);
+      position: sticky; top: 0;
+      height: 100vh; height: 100dvh;
+      padding: clamp(24px, 3vw, 48px) 0;
+    }
+    .alt { position: static; padding: 0; }
+    section { padding: clamp(24px, 3vw, 48px) 0; }
+    .ucuslar { display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(240px, 12vw + 140px, 320px), 1fr)); gap: clamp(8px, 0.8vw, 14px); }
+    .ozel-alan { grid-column: 1 / -1; }
+  }
   .basla { width: 100%; min-height: clamp(54px, 1vw + 48px, 64px); border-radius: 14px; border: 0; background: var(--vurgu); color: var(--vurgu-yazi); font: inherit; font-size: clamp(16px, 0.4vw + 14px, 19px); font-weight: 700; cursor: pointer; }
 </style>
 </head>
 <body>
 <main class="ekran">
+  <div class="sol">
   <div class="marka">
     <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F5B547" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 16l20-6-20-6 4 6-4 6z"></path><path d="M6 10h8"></path></svg>
     Çalışma Uçuşu
@@ -56,6 +81,9 @@
     <p class="ust-yazi">Kalkışa hazır mısın?</p>
     <h1>Bugünkü çalışma uçuşunu planla</h1>
     <p class="aciklama">Bir uçuş seç, kalk. İlerlemen bir uçuş olarak ekranda akar.</p>
+  </div>
+
+  <div class="alt"><button class="basla" id="basla" type="button" disabled>Bir uçuş seç</button></div>
   </div>
 
   <section aria-labelledby="ucuslar-baslik">
@@ -74,8 +102,6 @@
       </label>
     </div>
   </section>
-
-  <div class="alt"><button class="basla" id="basla" type="button" disabled>Bir uçuş seç</button></div>
 </main>
 
 <script src="rotalar.js"></script>
