@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>FocusFlight — Free Focus Timer for 5–180 Minute Sessions</title>
+    <meta name="description" content="Choose a 5–180 minute focus session, set a Study, Work, or Create intent, and start without an account. Add an airport route as an optional visual journey." />
+    <meta name="robots" content="index,follow" />
+    <meta name="keywords" content="focus timer, pomodoro alternative, study timer, flight timer, focus app, deep work, concentration, white noise" />
+    <link rel="canonical" href="https://focusflight.net/" />
+    <link rel="alternate" hreflang="en" href="https://focusflight.net/" />
+    <link rel="alternate" hreflang="zh-CN" href="https://focusflight.net/zh-CN/" />
+    <link rel="alternate" hreflang="es" href="https://focusflight.net/es/" />
+    <link rel="alternate" hreflang="pt-BR" href="https://focusflight.net/pt-BR/" />
+    <link rel="alternate" hreflang="ja" href="https://focusflight.net/ja/" />
+    <link rel="alternate" hreflang="ko" href="https://focusflight.net/ko/" />
+    <link rel="alternate" hreflang="de" href="https://focusflight.net/de/" />
+    <link rel="alternate" hreflang="fr" href="https://focusflight.net/fr/" />
+    <link rel="alternate" hreflang="ru" href="https://focusflight.net/ru/" />
+    <link rel="alternate" hreflang="it" href="https://focusflight.net/it/" />
+    <link rel="alternate" hreflang="ar" href="https://focusflight.net/ar/" />
+    <link rel="alternate" hreflang="tr" href="https://focusflight.net/tr/" />
+    <link rel="alternate" hreflang="th" href="https://focusflight.net/th/" />
+    <link rel="alternate" hreflang="id" href="https://focusflight.net/id/" />
+    <link rel="alternate" hreflang="pl" href="https://focusflight.net/pl/" />
+    <link rel="alternate" hreflang="vi" href="https://focusflight.net/vi/" />
+    <link rel="alternate" hreflang="nl" href="https://focusflight.net/nl/" />
+    <link rel="alternate" hreflang="x-default" href="https://focusflight.net/" />
+
+    <!-- Open Graph + Twitter -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://focusflight.net/" />
+    <meta property="og:title" content="FocusFlight — Free Focus Timer" />
+    <meta property="og:description" content="Choose your focus duration first, then use an optional airport route to make progress feel like a journey." />
+    <meta property="og:image" content="https://focusflight.net/images/og/home.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="zh_CN" />
+    <meta property="og:locale:alternate" content="es_ES" />
+    <meta property="og:locale:alternate" content="pt_BR" />
+    <meta property="og:locale:alternate" content="ja_JP" />
+    <meta property="og:locale:alternate" content="ko_KR" />
+    <meta property="og:locale:alternate" content="de_DE" />
+    <meta property="og:locale:alternate" content="fr_FR" />
+    <meta property="og:locale:alternate" content="ru_RU" />
+    <meta property="og:locale:alternate" content="it_IT" />
+    <meta property="og:locale:alternate" content="ar_AR" />
+    <meta property="og:locale:alternate" content="tr_TR" />
+    <meta property="og:locale:alternate" content="th_TH" />
+    <meta property="og:locale:alternate" content="id_ID" />
+    <meta property="og:locale:alternate" content="pl_PL" />
+    <meta property="og:locale:alternate" content="vi_VN" />
+    <meta property="og:locale:alternate" content="nl_NL" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="FocusFlight — Free Focus Timer" />
+    <meta name="twitter:description" content="A free 5–180 minute focus timer with an optional flight narrative." />
+    <meta name="twitter:image" content="https://focusflight.net/images/og/home.jpg" />
+
+    <meta name="theme-color" content="#0b1736" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="FocusFlight" />
+    <link rel="preconnect" href="https://unpkg.com" crossorigin />
+    <!-- Google Consent Mode v2 (must run BEFORE AdSense loads) -->
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      // Consent Mode v2 — region-scoped. Rest of the world: analytics on by
+      // default so GA4 measurement is preserved (ads stay denied until CMP grant).
+      gtag('consent', 'default', {
+        'ad_storage': 'denied',
+        'ad_user_data': 'denied',
+        'ad_personalization': 'denied',
+        'analytics_storage': 'granted',
+        'functionality_storage': 'granted',
+        'security_storage': 'granted'
+      });
+      // EEA / UK / Switzerland: deny by default; the CMP prompts and updates.
+      gtag('consent', 'default', {
+        'ad_storage': 'denied',
+        'ad_user_data': 'denied',
+        'ad_personalization': 'denied',
+        'analytics_storage': 'denied',
+        'functionality_storage': 'granted',
+        'security_storage': 'granted',
+        'wait_for_update': 500,
+        'region': ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH']
+      });
+    </script>
+    <!-- Google Tag Manager -->
+    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+    })(window,document,'script','dataLayer','GTM-KX5XXSB6');</script>
+    <!-- End Google Tag Manager -->
+    <link rel="icon" type="image/svg+xml" href="/images/airplane-icon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="stylesheet" href="/css/styles.css?v=35282882" />
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "FocusFlight",
+  "description": "Choose a 5–180 minute focus session, set a Study, Work, or Create intent, and start without an account. Add an airport route as an optional visual journey.",
+  "url": "https://focusflight.net/",
+  "applicationCategory": "ProductivityApplication",
+  "operatingSystem": "Web",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "inLanguage": [
+    "en",
+    "zh-CN",
+    "es",
+    "pt-BR",
+    "ja",
+    "ko",
+    "de",
+    "fr",
+    "ru",
+    "it",
+    "ar",
+    "tr",
+    "th",
+    "id",
+    "pl",
+    "vi",
+    "nl"
+  ]
+}
+    </script>
+  <!-- focusflight:mediavine:start -->
+    <script type="text/javascript" async="async" data-noptimize="1" data-cfasync="false" src="https://scripts.scriptwrapper.com/tags/6d76dd47-e07e-4fa9-bcf7-18a569926c63.js"></script>
+    <!-- focusflight:mediavine:end -->
+  </head>
+  <body>
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KX5XXSB6"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
+    <header class="site-nav">
+      <div class="site-nav__inner">
+        <a href="/" class="site-nav__brand" aria-current="page" aria-label="FocusFlight — Home">
+          <img src="/images/airplane-icon.svg" alt="" class="site-nav__icon" />
+          <span class="site-nav__name">FocusFlight</span>
+        </a>
+        <nav class="site-nav__links" aria-label="Main">
+          <a href="/blog/">Blog</a>
+          <a href="/guides/">Guides</a>
+          <a href="/routes/">Routes</a>
+          <!-- ff:gear-nav --><a href="/for-students/#study-gear">Study gear</a>
+          <a href="/about/">About</a>
+          <a href="/contact/">Contact</a>
+        </nav>
+<nav class="lang-switch" aria-label="Language">
+      <details class="lang-switch__details">
+        <summary class="lang-switch__current">English ▾</summary>
+        <div class="lang-grid">
+        <a href="/" class="lang-grid__item is-current" aria-current="page" hreflang="en">English</a>
+        <a href="/zh-CN/" class="lang-grid__item" hreflang="zh-CN">简体中文</a>
+        <a href="/es/" class="lang-grid__item" hreflang="es">Español</a>
+        <a href="/pt-BR/" class="lang-grid__item" hreflang="pt-BR">Português (Brasil)</a>
+        <a href="/ja/" class="lang-grid__item" hreflang="ja">日本語</a>
+        <a href="/ko/" class="lang-grid__item" hreflang="ko">한국어</a>
+        <a href="/de/" class="lang-grid__item" hreflang="de">Deutsch</a>
+        <a href="/fr/" class="lang-grid__item" hreflang="fr">Français</a>
+        <a href="/ru/" class="lang-grid__item" hreflang="ru">Русский</a>
+        <a href="/it/" class="lang-grid__item" hreflang="it">Italiano</a>
+        <a href="/ar/" class="lang-grid__item" hreflang="ar">العربية</a>
+        <a href="/tr/" class="lang-grid__item" hreflang="tr">Türkçe</a>
+        <a href="/th/" class="lang-grid__item" hreflang="th">ไทย</a>
+        <a href="/id/" class="lang-grid__item" hreflang="id">Bahasa Indonesia</a>
+        <a href="/pl/" class="lang-grid__item" hreflang="pl">Polski</a>
+        <a href="/vi/" class="lang-grid__item" hreflang="vi">Tiếng Việt</a>
+        <a href="/nl/" class="lang-grid__item" hreflang="nl">Nederlands</a>
+        </div>
+      </details>
+    </nav>
+      </div>
+    </header>
+    <main class="container">
+      <section id="screen-select" class="screen active">
+        <!-- Quick start (duration-first) — the primary entry; no location gate. -->
+        <div id="quick-start" class="card qs">
+          <p class="qs__eyebrow">Free focus timer · No signup</p>
+          <h1 class="qs__title">FocusFlight: a free flight-themed focus timer</h1>
+          <p class="qs__lede">Pick 5 to 180 minutes and an intent, then start. Your progress plays out as a flight. An airport route is optional and never stretches the session to a real flight's length.</p>
+
+          <fieldset class="qs__group">
+            <legend>Duration</legend>
+            <div class="qs__segmented" id="qs-durations" role="group" aria-label="Duration">
+              <button type="button" class="qs__seg" data-minutes="25" aria-pressed="false">25</button>
+              <button type="button" class="qs__seg" data-minutes="50" aria-pressed="true">50</button>
+              <button type="button" class="qs__seg" data-minutes="90" aria-pressed="false">90</button>
+              <button type="button" class="qs__seg" data-minutes="custom" aria-pressed="false">Custom</button>
+            </div>
+          </fieldset>
+
+          <label class="qs__custom" id="qs-custom-wrap" hidden>
+            <span>Custom minutes</span>
+            <span class="qs__custom-input">
+              <input id="qs-custom" type="number" min="5" max="180" value="40" inputmode="numeric" aria-label="Custom focus duration in minutes" />
+              <span>minutes</span>
+            </span>
+          </label>
+
+          <fieldset class="qs__group">
+            <legend>Intent</legend>
+            <div class="qs__segmented" id="qs-intents" role="group" aria-label="Intent">
+              <button type="button" class="qs__seg" data-seat="study" aria-pressed="false">Study</button>
+              <button type="button" class="qs__seg" data-seat="work" aria-pressed="true">Work</button>
+              <button type="button" class="qs__seg" data-seat="create" aria-pressed="false">Create</button>
+            </div>
+          </fieldset>
+
+          <button id="qs-start" class="btn btn--primary qs__cta" type="button"></button>
+          <button id="qs-route" class="btn btn--ghost qs__route" type="button">Choose an airport route (optional)</button>
+
+          <ul class="qs__trust" aria-label="Product benefits">
+            <li>No account</li>
+            <li>No location needed</li>
+            <li>Adjustable ambience</li>
+          </ul>
+        </div>
+
+        <div id="home-airport-setup" class="card hero" style="display:none;">
+          <p class="hero__title" role="heading" aria-level="2">Welcome to FocusFlight</p>
+          <p class="hero__desc">Set your home airport first. Every focus flight will depart from here.</p>
+          <ol class="steps" aria-label="Setup steps">
+            <li class="step"><span class="step__index">1</span><span>Get your location</span></li>
+            <li class="step"><span class="step__index">2</span><span>Pick home airport</span></li>
+            <li class="step"><span class="step__index">3</span><span>Start your focus journey</span></li>
+          </ol>
+          <div class="actions" style="margin-top: 16px;">
+            <button id="btn-detect-location" class="btn btn--primary">Detect Nearest Airport</button>
+            <button id="btn-manual-select" class="btn btn--ghost">Pick Manually</button>
+          </div>
+        </div>
+
+        <div id="airport-recommendations" class="card" style="display: none;">
+          <p class="flow-title" role="heading" aria-level="2">Recommended Airports</p>
+          <p class="hero__desc">Based on your location, these are the closest major airports:</p>
+          <div class="options options--airports" id="recommended-airports"></div>
+          <div class="actions">
+            <button id="btn-confirm-home" class="btn btn--primary" disabled>Confirm Home Airport</button>
+            <button id="btn-show-all" class="btn btn--ghost">View All Airports</button>
+          </div>
+        </div>
+
+        <div id="all-airports" class="card" style="display: none;">
+          <p class="flow-title" role="heading" aria-level="2">Pick Your Home Airport</p>
+          <p class="hero__desc">Choose the airport you fly out of most:</p>
+          <div class="options options--airports" id="all-airports-list"></div>
+          <div class="actions">
+            <button id="btn-confirm-home-manual" class="btn btn--primary" disabled>Confirm Home Airport</button>
+            <button id="btn-back-to-recommended" class="btn btn--ghost">Back to Recommended</button>
+          </div>
+        </div>
+
+        <div id="normal-flow" style="display: none;">
+          <div class="card hero">
+            <p class="hero__title" role="heading" aria-level="2">Ready for Takeoff</p>
+            <p class="hero__desc">Pick a destination and a seat type, tear your boarding pass, and slip into deep focus.</p>
+            <ol class="steps" aria-label="Steps">
+              <li class="step"><span class="step__index">1</span><span>Pick destination</span></li>
+              <li class="step"><span class="step__index">2</span><span>Pick seat type</span></li>
+              <li class="step"><span class="step__index">3</span><span>Take off</span></li>
+            </ol>
+          </div>
+
+          <div class="card">
+            <p class="flow-title" role="heading" aria-level="2">Your Home Airport</p>
+            <div class="home-airport-display">
+              <div class="airport-info" id="home-airport-info">
+                <span class="airport__code" id="home-code">--</span>
+                <span class="airport__city" id="home-city">--</span>
+              </div>
+              <button id="btn-change-home" class="btn btn--ghost btn--small">Change</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <p class="flow-title" role="heading" aria-level="2">Pick a Destination</p>
+            <div id="unlock-progress-display" class="unlock-progress" style="display: none;">
+              <p id="current-tier-display" class="unlock-progress__tier" role="heading" aria-level="3">🚄 Beginner Flight</p>
+              <div class="progress-bar">
+                <div id="unlock-progress-bar" class="progress-bar-fill" style="width: 0%"></div>
+              </div>
+              <div class="progress-text">
+                <span id="progress-current">Completed 0 sessions</span>
+                <span id="progress-next">Need 3 more to unlock Regional Explorer</span>
+              </div>
+            </div>
+            <div class="options options--airports" id="dest-options"></div>
+            <div class="recommend">
+              <div id="recommended-minutes">-- min</div>
+            </div>
+            <div class="custom-duration">
+              <label class="visually-hidden" for="custom-duration">Custom focus duration in minutes</label>
+              <input id="custom-duration" type="number" min="5" max="180" placeholder="Override recommended minutes (5-180)" />
+            </div>
+          </div>
+
+          <div class="card">
+            <p class="flow-title" role="heading" aria-level="2">Pick a Seat</p>
+            <div class="options options--seats" id="seat-options">
+              <button class="seat" data-seat="study">
+                <span class="seat__title">Study</span>
+                <span class="seat__desc">Reading, exam prep</span>
+              </button>
+              <button class="seat" data-seat="work">
+                <span class="seat__title">Work</span>
+                <span class="seat__desc">Tasks & deep work</span>
+              </button>
+              <button class="seat" data-seat="create">
+                <span class="seat__title">Create</span>
+                <span class="seat__desc">Writing, drawing</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button id="btn-start" class="btn btn--primary" disabled>Start Focus</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="screen-board" class="screen">
+        <header class="brand">
+          <img src="/images/airplane-icon.svg" alt="Airplane" class="brand__icon" />
+          <p class="brand__title" role="heading" aria-level="2">Boarding Pass</p>
+        </header>
+        <div class="ticket" id="ticket">
+          <div class="ticket__left">
+            <div class="ticket__route" id="bp-route">SFO → JFK</div>
+            <div class="ticket__row">
+              <span class="label">Seat</span>
+              <span class="value" id="bp-seat">--</span>
+            </div>
+            <div class="ticket__row">
+              <span class="label">Focus duration</span>
+              <span class="value" id="bp-duration">-- min</span>
+            </div>
+          </div>
+          <div class="ticket__sep" aria-hidden="true"></div>
+          <div class="ticket__right">
+            <div class="ticket__flight" id="bp-flight">Flight FF 101</div>
+            <div class="ticket__row">
+              <span class="label">Boarding</span>
+              <span class="value" id="bp-boarding">--:--</span>
+            </div>
+            <div class="ticket__row">
+              <span class="label">ETA</span>
+              <span class="value" id="bp-eta">--:--</span>
+            </div>
+            <div class="ticket__row">
+              <span class="label">Seat #</span>
+              <span class="value" id="bp-seatno">--</span>
+            </div>
+            <div class="ticket__row">
+              <span class="label">Gate</span>
+              <span class="value" id="bp-gate">--</span>
+            </div>
+            <div class="ticket__cta">
+              <button id="btn-tear" class="btn btn--primary">Tear & Take Off</button>
+            </div>
+          </div>
+        </div>
+        <div class="actions">
+          <button id="btn-skip-board" class="btn btn--ghost">Skip, go straight in</button>
+        </div>
+      </section>
+
+      <section id="screen-focus" class="screen">
+        <header class="focus-header">
+          <button id="btn-exit" class="btn btn--ghost">End</button>
+          <div class="focus-title">In Focus Flight</div>
+          <div class="actions-right">
+            <button id="btn-theme" class="btn btn--ghost">Dark</button>
+            <button id="btn-audio" class="btn btn--ghost" aria-expanded="false" aria-controls="audio-wrap">Audio</button>
+            <button id="btn-fullscreen" class="btn btn--ghost" aria-pressed="false">Fullscreen</button>
+            <button id="btn-map" class="btn btn--ghost" aria-expanded="false" aria-controls="map-wrap">Map</button>
+            <button id="btn-pure" class="btn btn--ghost" aria-pressed="false">Pure</button>
+            <button id="btn-pause" class="btn btn--primary">Pause</button>
+          </div>
+        </header>
+        <div id="audio-wrap" class="audio-wrap is-collapsed" hidden>
+          <div class="audio-panel">
+          <label class="switch">
+            <input id="mute-toggle" type="checkbox" aria-label="Mute cabin ambience" />
+            <span>Mute</span>
+          </label>
+          <label class="slider" for="bg-volume">
+            White noise volume
+            <input id="bg-volume" type="range" min="0" max="100" step="1" value="60" aria-label="Cabin ambience volume" aria-valuemin="0" aria-valuemax="100" />
+          </label>
+          </div>
+        </div>
+
+        <div id="map-wrap" class="map-wrap is-collapsed" hidden>
+          <div id="map" class="map-container" aria-label="Flight route map"></div>
+        </div>
+
+        <div id="pure-hint" class="pure-hint">Double-tap to exit pure mode · Esc to exit</div>
+
+        <div class="timer">
+          <div class="time-remaining" id="time-remaining">00:00</div>
+          <div class="progress">
+            <div class="plane" id="plane" aria-hidden="true">
+              <div class="plane__wrap">
+                <img src="/images/airplane-icon.svg" alt="" class="plane__icon" />
+              </div>
+            </div>
+            <div class="progress__bar" id="progress-bar" style="width: 0%"></div>
+          </div>
+          <div class="progress-meta">
+            <span id="progress-percent">0%</span>
+          </div>
+          <div class="timer-meta">
+            <div class="phase">Phase: <span id="flight-phase">Pre-takeoff</span></div>
+            <div class="eta">ETA: <span id="eta-time">--:--</span></div>
+          </div>
+        </div>
+
+        <button id="btn-pure-exit" class="btn btn--ghost pure-exit">Exit Pure</button>
+      </section>
+
+      <section id="screen-complete" class="screen">
+        <header class="brand">
+          <img src="/images/airplane-icon.svg" alt="Airplane" class="brand__icon" />
+          <p class="brand__title" role="heading" aria-level="2">Safe Landing</p>
+        </header>
+        <div class="complete">
+          <div class="celebrate" aria-hidden="true">✈️</div>
+          <p class="complete__title" role="heading" aria-level="2">Your focus flight has arrived</p>
+          <div class="stats">
+            <div class="stat"><span class="label">Duration</span><span class="value" id="stat-duration">--</span></div>
+            <div class="stat"><span class="label">Seat type</span><span class="value" id="stat-seat">--</span></div>
+            <div class="stat"><span class="label">Finished at</span><span class="value" id="stat-finished">--:--</span></div>
+          </div>
+          <div class="actions actions--center">
+            <button id="btn-share" class="btn btn--ghost">Share Image</button>
+            <button id="btn-again" class="btn btn--primary">Take Off Again</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <article class="seo-content blog-main">
+      <section aria-labelledby="how-it-works">
+        <h2 id="how-it-works">How the FocusFlight focus timer works</h2>
+        <p>The timer starts with the amount of time you actually have, not with the distance between two airports. The quick-start controls keep that decision in front of everything else. You can begin without creating an account, sharing your location, or configuring a route.</p>
+        <ol>
+          <li>
+            <h3>Choose a duration</h3>
+            <p>Select 25, 50, or 90 minutes for a quick start, or enter a custom duration from 5 to 180 minutes. Choose a block that fits one concrete task and the time available today. The countdown uses the duration you select. It is never expanded to match the scheduled length of a real flight, so an airport on the other side of the world does not turn a short work block into an overnight commitment.</p>
+          </li>
+          <li>
+            <h3>Set an intent</h3>
+            <p>Choose Study, Work, or Create. These are intent labels, not different timer algorithms or productivity promises. Study can frame reading, revision, or problem practice; Work can frame a report, analysis, or coding task; Create can frame drafting, sketching, or another making session. The label is there to help you name the kind of attention you are about to give. It does not monitor what you do or judge whether the session was productive.</p>
+          </li>
+          <li>
+            <h3>Start the flight</h3>
+            <p>Start immediately with the selected duration and intent. During the session, the countdown and progress display show how much of your chosen block remains. You can open the audio controls, map, full-screen view, or Pure mode when those options support the way you want to work. If you want more visual context before starting, choose an airport route; that route is optional and remains a representation of progress rather than a source of extra minutes.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section aria-labelledby="in-flight-timer">
+        <h2 id="in-flight-timer">In-flight focus timer: countdown, progress bar and end time</h2>
+        <p>During a session the screen shows the time remaining, a plane moving along a progress bar, the percentage complete and an estimated finish time (ETA) that is set when the session starts and is not recalculated if you pause. <strong>Pause</strong> stops the countdown and <strong>End</strong> closes the session early. <strong>Dark</strong> switches the session screen between its two colour themes.</p>
+        <figure class="feature-shot">
+          <img src="/images/screens/in-flight-timer.jpg" alt="FocusFlight session screen 66 seconds into a 50-minute session: 48:54 remaining, plane at 2 percent on the progress bar, ETA 05:25" width="980" height="250" loading="lazy" decoding="async" />
+          <figcaption>A 50-minute Work session started from Quick Start, 66 seconds in: 48:54 remaining, 2% complete. Screenshot of the FocusFlight timer taken on November 26, 2026 in Chrome on a desktop-width window.</figcaption>
+        </figure>
+      </section>
+
+      <section aria-labelledby="route-map">
+        <h2 id="route-map">Flight route map: an optional airport route for the same timer</h2>
+        <p><strong>Choose an airport route (optional)</strong> lets you pick a home airport and then a destination. The built-in airport list had 37 home airports when we counted it on November 26, 2026. Choosing a route sets a suggested session length, which you can replace with your own 5 to 180 minutes, and adds a boarding pass step you can skip. During the session, <strong>Map</strong> opens a map with the route line and a plane on it. Quick Start does not ask you to choose a route. The map shows the plane's position from timer progress, not from a real aircraft.</p>
+        <figure class="feature-shot">
+          <img src="/images/screens/route-map.jpg" alt="FocusFlight session screen with the route map open, showing the route line from San Francisco across the United States above the countdown at 49:11" width="980" height="560" loading="lazy" decoding="async" />
+          <figcaption>San Francisco (SFO) to New York (JFK), suggested length 50 minutes, with the map open. Screenshot of the FocusFlight timer taken on November 26, 2026 in Chrome on a desktop-width window.</figcaption>
+        </figure>
+      </section>
+
+      <section aria-labelledby="pure-mode">
+        <h2 id="pure-mode">Pure mode and full screen for a distraction-free timer</h2>
+        <p><strong>Pure</strong> hides the header buttons, the map and the phase and ETA line, leaving the countdown, the progress bar and the percentage. <strong>Fullscreen</strong> removes the browser frame. To leave Pure mode, press Esc, double-click or double-tap the screen, or use the Exit Pure button in the bottom corner.</p>
+        <figure class="feature-shot">
+          <img src="/images/screens/pure-mode.jpg" alt="FocusFlight Pure mode showing only the countdown at 48:53, the progress bar at 2 percent and the hint Double-tap to exit pure mode, Esc to exit" width="980" height="290" loading="lazy" decoding="async" />
+          <figcaption>Pure mode in the same 50-minute session. Screenshot of the FocusFlight timer taken on November 26, 2026 in Chrome on a desktop-width window.</figcaption>
+        </figure>
+      </section>
+
+      <section aria-labelledby="keyboard-shortcuts">
+        <h2 id="keyboard-shortcuts">Focus timer keyboard shortcuts</h2>
+        <p>These four shortcuts work on the session screen in a desktop browser. Space, F and M are ignored while a button or input has keyboard focus, so click an empty part of the page first if a key does not respond.</p>
+        <div class="table-scroll">
+          <table class="shortcut-table">
+            <thead>
+              <tr><th scope="col">Key</th><th scope="col">What it does</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row"><kbd>Space</kbd></th><td>Pause or resume the countdown</td></tr>
+              <tr><th scope="row"><kbd>F</kbd></th><td>Enter or leave full screen</td></tr>
+              <tr><th scope="row"><kbd>M</kbd></th><td>Mute or unmute the cabin ambience</td></tr>
+              <tr><th scope="row"><kbd>Esc</kbd></th><td>Leave Pure mode and full screen</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="feature-note">Shortcut list checked against the FocusFlight timer code on November 26, 2026.</p>
+      </section>
+
+
+      <section aria-labelledby="why-flight-narrative">
+        <h2 id="why-flight-narrative">Why a flight-themed focus timer instead of a plain countdown?</h2>
+        <p>A plain countdown is efficient, but elapsed time can feel abstract. FocusFlight gives the same interval a departure, an in-flight phase, and an arrival. The plane and route translate percentage complete into a visual journey: the session begins in one place, moves forward, and has a defined endpoint. This is a product-design choice, not a claim that aviation imagery changes cognition in a universal or medically measurable way.</p>
+        <p>The narrative can also make the start of a session more deliberate. Choosing an intent and pressing the boarding button creates a small boundary between deciding to focus and doing the work. Once the timer is running, the moving plane offers a low-detail progress cue that you can check without turning the session into a scoreboard. At landing, the completion screen marks the end of the block instead of letting it dissolve into the next task.</p>
+        <p>The route never dictates the commitment. Choosing a route suggests a session length, and you can replace it with any length from 5 to 180 minutes. A route between distant cities is not an instruction to remain at your desk for the real trip’s timetable. It is scenery for the timer. You can skip route selection entirely, which is useful when you want the timer without providing location access or making another decision.</p>
+        <p>Use as much or as little of the theme as helps. Keep the map visible if spatial progress is motivating; hide it in Pure mode if it becomes distracting. Treat the boarding pass as a transition ritual, or skip through it and get to the countdown. The practical goal is a bounded block of attention. The flight layer is there to give that block shape, not to make the tool more demanding.</p>
+      </section>
+
+      <section aria-labelledby="cabin-ambience">
+        <h2 id="cabin-ambience">Cabin ambience: optional airplane white noise, with limits</h2>
+        <p>FocusFlight includes adjustable cabin ambience to create a steady background and reinforce the sense of being in flight. Its intended role is environmental: it can soften the contrast between a quiet room and occasional everyday sounds, while giving the session a consistent atmosphere. You control the volume and can mute the sound at any time. The timer does not depend on audio, so silence is always a complete way to use the product.</p>
+        <p>Evidence about background noise and task performance is limited and context-dependent. Results vary with the sound, volume, task, setting, and listener. Some people prefer a stable hum; others concentrate better in silence, with ear protection, or with a different kind of audio. FocusFlight therefore makes no promise that cabin noise will improve efficiency, comprehension, memory, or sustained attention.</p>
+        <p>The known product fact is narrower: the app offers a controllable sound layer. The design hypothesis is that a predictable, low-detail ambience may feel less interruptive than audio with lyrics, frequent changes, or prominent events. That hypothesis should be treated as a personal fit question, not as a guarantee. Try it at a comfortable level, compare it with silence, and keep the option that makes the interface easiest to leave in the background.</p>
+        <p>Comfort matters more than immersion. Do not raise the volume to cover every sound around you, and stop or lower it if the audio feels tiring or uncomfortable. FocusFlight is not hearing protection, a treatment for attention difficulties, or a substitute for a suitable workspace. The ambience is an optional design feature, and turning it off does not reduce the timer’s core function.</p>
+      </section>
+
+      <section aria-labelledby="fit-check">
+        <h2 id="fit-check">When a FocusFlight session fits — and when it does not</h2>
+        <h3>Good fits for a focus session</h3>
+        <p>FocusFlight suits a task that can be given one clear time boundary. A 25-minute block can work for starting a reading assignment, revising a draft, or clearing a defined set of notes. A 50-minute block can hold a substantial work interval before a break. A 90-minute block can suit a longer piece of writing, analysis, design, or coding when your schedule and energy support it. Custom durations cover shorter starts and longer blocks within the same 5–180 minute limit.</p>
+        <p>It can also suit people who like visible progress but do not want points, streak pressure, or an account. Study, Work, and Create let you state a broad intention without building a task-management system. The optional route adds visual movement; Pure mode removes it when you need less on screen. Because location is not required for quick start, the core timer remains useful even when you do not want airport suggestions.</p>
+        <h3>Poor fits for a focus session</h3>
+        <p>The timer is less useful for work that requires constant responses, rapid switching, or an unpredictable end time. Live support, active meetings, collaborative reviews, and a queue of unrelated two-minute tasks usually do not benefit from being placed inside one uninterrupted block. A flight theme cannot create attention when the task itself requires you to remain available. In those cases, a checklist, calendar, or communication tool may match the work better.</p>
+        <p>It is also not a reason to ignore breaks, fatigue, discomfort, sleep, food, movement, or other needs. The 180-minute maximum is a control range, not a recommendation that every session should last three hours. Choose a duration that is realistic for the task and for you, and end or pause the session when circumstances change. FocusFlight provides a boundary and a progress display; it does not prescribe a work schedule or certify the quality of the result.</p>
+      </section>
+
+      <section aria-labelledby="homepage-faq">
+        <h2 id="homepage-faq">FocusFlight FAQ</h2>
+      <details>
+        <summary>Is FocusFlight a study flight website?</summary>
+        <p>Yes. FocusFlight is a free study flight timer that runs in your browser: pick a 5–180 minute session, choose the Study intent, and the countdown plays as a flight with an optional airport route map and optional cabin ambience, no account needed. In our 20 December 2026 test, a custom value of 4 minutes snapped to 5 and 181 snapped to 180, and a 25-minute Study session showed 24:55 left about five seconds after takeoff. It is not a flight simulator: you do not pilot the plane, and the flight simply shows how far through your study session you are. Students can see more on the <a href="/for-students/">FocusFlight for Students</a> page.</p>
+      </details>
+      <details>
+        <summary>Do I need to choose an airport route or share my location?</summary>
+        <p>No. Choose a duration and intent in Quick Start and begin without a route or location access. If you open the optional route flow, location can help suggest a nearby home airport, but you can select one manually instead.</p>
+      </details>
+      <details>
+        <summary>Does a route’s real flight time determine my focus time?</summary>
+        <p>No. Your selected timer duration controls the session. The route is a visual narrative that scales to your timer, so a long-distance route can still accompany a short focus block.</p>
+      </details>
+      <details>
+        <summary>What do Study, Work, and Create change?</summary>
+        <p>They label your intent for the session. They do not change the countdown, apply different focus methods, or evaluate your activity. Choose the label that best describes the block you are starting.</p>
+      </details>
+      <details>
+        <summary>Is FocusFlight free, and do I need an account?</summary>
+        <p>FocusFlight is free to use, and Quick Start does not require registration or sign-in. Select a duration and intent, then start the timer.</p>
+      </details>
+      <details>
+        <summary>Do I have to use the cabin ambience?</summary>
+        <p>No. Audio is optional and adjustable. Mute it if silence works better for you; the countdown, progress display, route option, and completion screen still work as timer features without ambience.</p>
+      </details>
+      </section>
+    </article>
+
+    <footer class="site-footer-grid">
+      <div class="site-footer-grid__inner">
+        <div class="site-footer-grid__col">
+          <h3>Resources</h3>
+          <ul>
+            <li><a href="/blog/">Blog</a></li>
+            <li><a href="/guides/">Guides</a>
+<a href="/routes/">Routes</a></li>
+            <li><a href="/for-students/">For Students</a></li>
+            <li><a href="/for-developers/">For Developers</a></li>
+            <li><a href="/for-remote-workers/">For Remote Workers</a></li>
+          </ul>
+        </div>
+        <div class="site-footer-grid__col">
+          <h3>Legal</h3>
+          <ul>
+            <li><a href="/privacy/">Privacy Policy</a></li>
+            <li><a href="/terms/">Terms of Service</a></li>
+            <li><a href="/about/">About</a></li>
+            <li><a href="/contact/">Contact</a></li>
+            <li><a href="/affiliate-disclosure/">Affiliate disclosure</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="site-footer-grid__bottom">
+        <p class="amazon-associate-disclosure">As an Amazon Associate I earn from qualifying purchases.</p>
+        <p>© 2026 FocusFlight · Free focus timer with airplane ambiance</p>
+        <p><strong>English</strong> · <a href="/zh-CN/" hreflang="zh-CN">简体中文</a> · <a href="/es/" hreflang="es">Español</a> · <a href="/pt-BR/" hreflang="pt-BR">Português (Brasil)</a> · <a href="/ja/" hreflang="ja">日本語</a> · <a href="/ko/" hreflang="ko">한국어</a> · <a href="/de/" hreflang="de">Deutsch</a> · <a href="/fr/" hreflang="fr">Français</a> · <a href="/ru/" hreflang="ru">Русский</a> · <a href="/it/" hreflang="it">Italiano</a> · <a href="/ar/" hreflang="ar">العربية</a> · <a href="/tr/" hreflang="tr">Türkçe</a> · <a href="/th/" hreflang="th">ไทย</a> · <a href="/id/" hreflang="id">Bahasa Indonesia</a> · <a href="/pl/" hreflang="pl">Polski</a> · <a href="/vi/" hreflang="vi">Tiếng Việt</a> · <a href="/nl/" hreflang="nl">Nederlands</a></p>
+      </div>
+    </footer>
+
+    <script>
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('/sw.js').catch(function () {});
+        });
+      }
+    </script>
+    <script src="/js/i18n.generated.js?v=35282882"></script>
+    <script src="/js/timer.js"></script>
+    <script src="/js/audio.js"></script>
+    <script src="/js/route.js"></script>
+    <script src="/js/map.js?ver=2"></script>
+    <script src="/js/share.js"></script>
+    <script src="/js/app.js?v=35282882"></script>
+    <!-- Cloudflare Web Analytics -->
+    <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "0991a3db3a2943faa79035e247b0376c"}'></script>
+    <!-- End Cloudflare Web Analytics -->
+    <!-- ff:affiliate:start -->
+    <script id="ff-aff-config" type="application/json">{"place":"ab","enabled":true,"marketplace":"us","destination":"Amazon.com (US)","tag":"focusflight-20","category":"headphones","href":"https://www.amazon.com/dp/B0CQXMXJC5?tag=focusflight-20","caHref":"https://www.amazon.ca/dp/B0CQXMXJC5?tag=nccuttingtool-20","caDestination":"Amazon.ca (CA)","caTag":"nccuttingtool-20","icon":"headphones","title":"Noise-cancelling headphones","desc":"For masking room noise during a session. Compare fit and wearing comfort before you pick a pair.","eyebrow":"Focus setup idea","cta":"Explore on Amazon","dismiss":"Dismiss focus setup idea","disclosure":"As an Amazon Associate I earn from qualifying purchases."}</script>
+    <script src="/js/affiliate.js?v=v2"></script>
+    <!-- ff:affiliate:end -->
+  </body>
+</html>
