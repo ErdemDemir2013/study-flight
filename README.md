@@ -24,7 +24,7 @@ Bir rota seç, kalkışa geç ve iniş yapana kadar odaklan.
 - 🔊 **Kabin sesi:** Arka planda sakin bir uğultu
 - 🌓 **Görünüm:** Koyu / açık tema, sade mod, tam ekran, haritayı gizleme
 - 📱 **Duyarlı tasarım:** Telefonda dikey, geniş ekranda yatay düzen
-
+- 🎧 **Dikkat dağıtıcı ögeler yok.
 ## Süreler hakkında
 
 Rota sürelerinin bir kısmı uçuş verilerinden alınmıştır. Başında **`~`** işareti olan süreler, mesafeye göre hesaplanmış tahmini sürelerdir.
