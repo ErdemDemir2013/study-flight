@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Çalışma Uçuşu</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --zemin: #060C1E; --ekran: #0B1530; --yazi: #E8EDF7; --soluk: #9FB0D0; --ikincil: #B9C6DF;
+    --kutu: #13204A; --kenar: #2A3A63; --vurgu: #F5B547; --vurgu-yazi: #0B1530;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; justify-content: center; background: var(--zemin); font-family: Inter, sans-serif; color: var(--yazi); }
+  /* Ölçüler pencere genişliğiyle birlikte yumuşakça büyür (clamp + vw) */
+  .ekran {
+    width: min(100%, clamp(320px, 30vw + 220px, 640px));
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: var(--ekran);
+    padding: clamp(24px, 3vw, 48px) clamp(18px, 2.5vw, 40px);
+    display: flex; flex-direction: column; gap: clamp(20px, 2.2vw, 32px);
+  }
+  .marka { display: flex; align-items: center; gap: 10px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(18px, 0.6vw + 14px, 22px); letter-spacing: .5px; }
+  .ust-yazi { margin: 0; font-size: clamp(12px, 0.3vw + 10px, 14px); letter-spacing: 1.5px; text-transform: uppercase; color: var(--soluk); }
+  h1 { margin: 8px 0; font-family: 'Space Grotesk', sans-serif; font-size: clamp(30px, 2vw + 22px, 52px); line-height: 1.15; }
+  .aciklama { margin: 0; font-size: clamp(14px, 0.4vw + 12px, 17px); line-height: 1.5; color: var(--ikincil); }
+  .ozel-alan { display: flex; align-items: center; gap: 10px; padding: 4px 4px 8px; font-size: 14px; color: var(--ikincil); }
+  .ozel-alan[hidden] { display: none; }
+  .ozel-alan input { width: 90px; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--kenar); background: var(--kutu); color: var(--yazi); font: inherit; font-size: 16px; }
+  button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .baslik { margin: 0 0 6px; font-size: clamp(13px, 0.3vw + 11px, 15px); font-weight: 600; color: var(--soluk); }
+  .not { margin: 0 0 12px; font-size: 12px; color: var(--soluk); }
+  .ucuslar { display: flex; flex-direction: column; gap: 8px; }
+  .ucus { min-height: 56px; border-radius: 12px; border: 1px solid var(--kenar); background: var(--kutu); color: var(--yazi); padding: 10px 16px; display: flex; align-items: center; gap: 12px; text-align: left; font: inherit; cursor: pointer; }
+  .ucus[aria-pressed="true"] { border-color: var(--vurgu); background: #1A2958; }
+  .ucus .kod { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(15px, 0.4vw + 13px, 18px); width: 3.4em; flex-shrink: 0; }
+  .ucus .yer { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .ucus .yer b { font-size: clamp(14px, 0.4vw + 12px, 17px); font-weight: 600; }
+  .ucus .yer span { font-size: clamp(12px, 0.3vw + 10px, 14px); color: var(--ikincil); }
+  .ucus .sure { font-size: clamp(14px, 0.4vw + 12px, 17px); font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .alt { position: sticky; bottom: 0; margin-top: auto; padding: 12px 0 4px; background: var(--ekran); }
+  .basla:disabled { opacity: .5; cursor: default; }
+  .basla { width: 100%; min-height: clamp(54px, 1vw + 48px, 64px); border-radius: 14px; border: 0; background: var(--vurgu); color: var(--vurgu-yazi); font: inherit; font-size: clamp(16px, 0.4vw + 14px, 19px); font-weight: 700; cursor: pointer; }
+</style>
+</head>
+<body>
+<main class="ekran">
+  <div class="marka">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F5B547" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 16l20-6-20-6 4 6-4 6z"></path><path d="M6 10h8"></path></svg>
+    Çalışma Uçuşu
+  </div>
+
+  <div>
+    <p class="ust-yazi">Kalkışa hazır mısın?</p>
+    <h1>Bugünkü çalışma uçuşunu planla</h1>
+    <p class="aciklama">Bir uçuş seç, kalk. İlerlemen bir uçuş olarak ekranda akar.</p>
+  </div>
+
+  <section aria-labelledby="ucuslar-baslik">
+    <h2 id="ucuslar-baslik" class="baslik">Uçuşlar</h2>
+    <p class="not">Odak süren, seçtiğin uçuşun gerçek süresi kadar olur. ~ işaretli süreler yaklaşıktır. Kalkışı yazmayan uçuşlar İstanbul'dan (IST) kalkar.</p>
+    <div class="ucuslar" id="ucuslar" role="group" aria-label="Uçuşlar">
+      <button class="ucus" id="ozel" type="button" aria-pressed="false">
+        <span class="kod">AYT</span>
+        <span class="yer"><b>Özel süre: İstanbul → Antalya</b><span>Süreyi sen belirle</span></span>
+        <span class="sure" id="ozel-sure-yazi">5–180 dk</span>
+      </button>
+      <label class="ozel-alan" id="ozel-alan" hidden>
+        Süre
+        <input id="ozel-dk" type="number" min="5" max="180" step="1" value="45" inputmode="numeric">
+        dakika
+      </label>
+    </div>
+  </section>
+
+  <div class="alt"><button class="basla" id="basla" type="button" disabled>Bir uçuş seç</button></div>
+</main>
+
+<script src="rotalar.js"></script>
+<script>
+  const sureYaz = (dk) => (dk >= 60 ? Math.floor(dk / 60) + ' sa ' : '') + String(dk % 60).padStart(2, '0') + ' dk';
+  const liste = document.getElementById('ucuslar');
+  const basla = document.getElementById('basla');
+  let secilen = null;
+
+  // Özel süre: İstanbul'dan Antalya'ya, süreyi kullanıcı seçer (5–180 dk)
+  const ozelDugme = document.getElementById('ozel');
+  const ozelAlan = document.getElementById('ozel-alan');
+  const ozelDk = document.getElementById('ozel-dk');
+  const ozelDakika = () => {
+    const dk = Math.round(Number(ozelDk.value));
+    return Number.isFinite(dk) && dk > 0 ? Math.min(180, Math.max(5, dk)) : 45;
+  };
+  const ozelYazisi = () => {
+    if (secilen && secilen.ozel) basla.textContent = 'Antalya uçuşuna başla · ' + sureYaz(ozelDakika());
+  };
+  ozelDugme.addEventListener('click', () => {
+    liste.querySelectorAll('.ucus').forEach((x) => x.setAttribute('aria-pressed', String(x === ozelDugme)));
+    secilen = { ozel: true };
+    ozelAlan.hidden = false;
+    basla.disabled = false;
+    ozelYazisi();
+    ozelDk.focus();
+  });
+  ozelDk.addEventListener('input', ozelYazisi);
+  ozelDk.addEventListener('change', () => { ozelDk.value = ozelDakika(); ozelYazisi(); });
+
+  // Uçuş listesini veriden oluştur (en kısa süreden en uzuna)
+  ROTALAR.filter((r) => r.dk > 15).forEach((r) => {
+    const d = document.createElement('button');
+    d.type = 'button'; d.className = 'ucus'; d.setAttribute('aria-pressed', 'false');
+    const kod = document.createElement('span'); kod.className = 'kod'; kod.textContent = r.kod;
+    const yer = document.createElement('span'); yer.className = 'yer';
+    const istanbuldan = r.kalkis.kod === KALKIS.kod;
+    const sehir = document.createElement('b'); sehir.textContent = istanbuldan ? r.sehir : r.kalkis.sehir + ' → ' + r.sehir;
+    const ulke = document.createElement('span'); ulke.textContent = istanbuldan ? r.ulke : r.ulke + ' · ' + r.kalkis.kod + ' kalkışlı';
+    yer.append(sehir, ulke);
+    const sure = document.createElement('span'); sure.className = 'sure';
+    sure.textContent = (r.gercek ? '' : '~') + sureYaz(r.dk);
+    d.append(kod, yer, sure);
+    d.addEventListener('click', () => {
+      liste.querySelectorAll('.ucus').forEach((x) => x.setAttribute('aria-pressed', String(x === d)));
+      secilen = r;
+      ozelAlan.hidden = true;
+      basla.disabled = false;
+      basla.textContent = r.sehir + ' uçuşuna başla · ' + (r.gercek ? '' : '~') + sureYaz(r.dk);
+    });
+    liste.append(d);
+  });
+
+  basla.addEventListener('click', () => {
+    if (!secilen) return;
+    const adres = new URL('ucus-harita.html', location.href);
+    if (secilen.ozel) {
+      adres.searchParams.set('hedef', 'AYT');
+      adres.searchParams.set('kalkis', KALKIS.kod);
+      adres.searchParams.set('sure', ozelDakika());
+    } else {
+      adres.searchParams.set('hedef', secilen.kod);
+      adres.searchParams.set('kalkis', secilen.kalkis.kod);
+    }
+    location.href = adres.href;
+  });
+</script>
+</body>
+</html>
