@@ -65,6 +65,12 @@
   .sade-ipucu, .sade-cikis { display: none; }
   body.sade .sade-ipucu { display: block; position: fixed; top: 24px; left: 0; right: 0; margin: 0; text-align: center; font-size: 13px; color: var(--soluk); }
   body.sade .sade-cikis { display: block; position: fixed; right: 18px; top: 18px; z-index: 3; }
+  /* Bitir'e basılınca: ekranda "Başarısız" yazar, sonra uçuş seçimine dönülür */
+  .basarisiz { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: rgba(6, 12, 30, .92); color: #E8EDF7; text-align: center; animation: belir .3s ease-out; }
+  .basarisiz[hidden] { display: none; }
+  .basarisiz b { font-family: 'Space Grotesk', sans-serif; font-size: clamp(40px, 4vw + 24px, 96px); color: #FF6B6B; }
+  .basarisiz span { font-size: clamp(14px, 0.4vw + 12px, 17px); color: #B9C6DF; }
+  @keyframes belir { from { opacity: 0; } to { opacity: 1; } }
 </style>
 </head>
 <body>
@@ -99,6 +105,7 @@
   <div class="olcum"><small id="sayac-etiket">Kalan süre</small><b id="kalan">50:00</b></div>
   <div class="olcum sag"><small>Katedilen mesafe</small><b><span id="km-deger">0</span><span class="birim">km</span></b></div>
 </div>
+<div class="basarisiz" id="basarisiz" hidden role="alert"><b>Başarısız</b><span>Uçuş seçimine dönülüyor…</span></div>
 <button class="dugme sade-cikis" id="btn-sade-cikis" type="button">Sade moddan çık</button>
 
 <script>
@@ -215,7 +222,11 @@
     else if (sonTik === null) baslat();
     else duraklat();
   });
-  $('btn-bitir').addEventListener('click', () => { tik(); ucusuBitir(); });
+  $('btn-bitir').addEventListener('click', () => {
+    tik(); ucusuBitir();
+    $('basarisiz').hidden = false;
+    setTimeout(() => { location.href = 'index.html'; }, 2000);
+  });
 
   // ---------- Ses: tarayıcıda üretilen yumuşak kabin uğultusu ----------
   let sesBaglam = null, sesKazanc = null;
