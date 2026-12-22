@@ -30,7 +30,7 @@
   .ust-panel, .alt-bilgi { position: fixed; left: 0; right: 0; z-index: 2; padding-left: max(clamp(14px, 2.5vw, 40px), env(safe-area-inset-left)); padding-right: max(clamp(14px, 2.5vw, 40px), env(safe-area-inset-right)); pointer-events: none; }
   .ust-panel > *, .alt-bilgi > * { pointer-events: auto; }
   .ust-panel { top: 0; padding-top: max(clamp(12px, 2vw, 28px), env(safe-area-inset-top)); padding-bottom: clamp(28px, 4vw, 56px); display: flex; flex-direction: column; gap: clamp(8px, 1vw, 14px); background: linear-gradient(rgba(var(--perde), .92), rgba(var(--perde), .7) 65%, rgba(var(--perde), 0)); }
-  .alt-bilgi { bottom: 0; padding-top: clamp(40px, 6vw, 90px); padding-bottom: calc(clamp(32px, 2.4vw, 42px) + env(safe-area-inset-bottom)); display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; background: linear-gradient(rgba(var(--perde), 0), rgba(var(--perde), .9)); }
+  .alt-bilgi { bottom: 0; padding-top: clamp(40px, 6vw, 90px); padding-bottom: calc(clamp(32px, 2.4vw, 42px) + env(safe-area-inset-bottom)); display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: clamp(10px, 1.2vw, 18px) 16px; background: linear-gradient(rgba(var(--perde), 0), rgba(var(--perde), .9)); }
   .olcum { display: flex; flex-direction: column; gap: 2px; }
   .olcum.sag { text-align: right; align-items: flex-end; }
   .olcum small { font-size: clamp(11px, 0.3vw + 9px, 14px); letter-spacing: 1px; text-transform: uppercase; color: var(--soluk); }
@@ -47,7 +47,7 @@
   .dugme:disabled { opacity: .45; cursor: default; }
   .ana { border: 0; background: var(--vurgu); color: var(--vurgu-yazi); font-weight: 700; }
   .dugmeler { display: flex; flex-wrap: wrap; gap: 8px; }
-  .rota { max-width: 900px; width: 100%; align-self: center; }
+  .rota { flex-basis: 100%; }
   .satir { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px 14px; font-size: clamp(12px, 0.4vw + 10px, 15px); }
   .cubuk { position: relative; height: clamp(4px, 0.4vw, 6px); border-radius: 3px; background: var(--cizgi); margin: 8px 0; }
   .cubuk span { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 3px; background: var(--vurgu); }
@@ -82,6 +82,9 @@
     <button class="dugme" id="btn-sade" type="button" aria-pressed="false">Sade</button>
     <button class="dugme" id="btn-tema" type="button" aria-pressed="true">Koyu</button>
   </div>
+</div>
+<p class="sade-ipucu">Çıkmak için çift tıkla ya da Esc'ye bas</p>
+<div class="alt-bilgi">
   <div class="rota">
     <div class="satir" style="font-weight: 600"><span id="kalkis-kod">IST</span><span id="varis-kod">--</span></div>
     <div class="cubuk"><span id="cubuk-dolu"></span></div>
@@ -92,9 +95,6 @@
       <span>Tahmini varış <span id="varis">--:--</span></span>
     </div>
   </div>
-</div>
-<p class="sade-ipucu">Çıkmak için çift tıkla ya da Esc'ye bas</p>
-<div class="alt-bilgi">
   <div class="olcum"><small id="sayac-etiket">Kalan süre</small><b id="kalan">50:00</b></div>
   <div class="olcum sag"><small>Katedilen mesafe</small><b><span id="km-deger">0</span><span class="birim">km</span></b></div>
 </div>
