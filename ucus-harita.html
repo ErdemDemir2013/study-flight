@@ -19,98 +19,84 @@
     --kutu: #FFFFFF; --cizgi: #D3DBEA; --kenar: #C2CCE0; --vurgu: #E3A12F; --vurgu-yazi: #0B1530;
   }
 
-  /* Tüm ölçüler pencere genişliğiyle birlikte yumuşakça büyüyüp küçülür (clamp + vw). */
+  /* Harita tüm ekranı kaplar; kontroller üstte, kalan süre ve mesafe altta haritanın üzerinde durur.
+     Ölçüler pencere genişliğiyle birlikte yumuşakça büyüyüp küçülür (clamp + vw). */
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-  body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; justify-content: center; align-items: flex-start; background: var(--zemin); font-family: Inter, sans-serif; color: var(--yazi); transition: background-color .3s, color .3s; }
-  .ekran {
-    width: min(100%, clamp(320px, 42vw + 160px, 760px));
-    min-height: 100vh;
-    min-height: 100dvh; /* mobil tarayıcılarda adres çubuğu payı */
-    background: var(--ekran);
-    padding: clamp(16px, 2.5vw, 36px) clamp(14px, 2.5vw, 40px) clamp(20px, 3vw, 40px);
-    display: flex; flex-direction: column; gap: clamp(14px, 2vw, 28px);
-    transition: background-color .3s;
-  }
-  #harita { position: relative; flex-shrink: 0; height: clamp(200px, 22vh + 6vw, 420px); border-radius: clamp(12px, 1.5vw, 20px); overflow: hidden; border: 1px solid var(--cizgi); }
-  .panel { flex: 1; display: flex; flex-direction: column; gap: clamp(14px, 2vw, 28px); }
-  /* Geniş pencerede yatay düzen: harita solda, sayaç ve kontroller sağda */
-  @media (min-width: 900px) {
-    .ekran { width: min(100%, 1600px); height: 100vh; height: 100dvh; min-height: 560px; flex-direction: row; align-items: stretch; }
-    #harita { flex: 1.4 1 0; height: auto; min-width: 0; }
-    .panel { flex: 1 1 0; min-width: 340px; max-width: 560px; overflow-y: auto; justify-content: center; }
-    h1 { font-size: clamp(64px, 3vw + 40px, 130px); }
-  }
+  body { margin: 0; min-height: 100vh; min-height: 100dvh; overflow: hidden; background: var(--ekran); font-family: Inter, sans-serif; color: var(--yazi); transition: background-color .3s, color .3s; }
+  body { --perde: 6, 12, 30; }
+  body.acik { --perde: 244, 246, 251; }
+  #harita { position: fixed; inset: 0; }
+  .ust-panel, .alt-bilgi { position: fixed; left: 0; right: 0; z-index: 2; padding-left: max(clamp(14px, 2.5vw, 40px), env(safe-area-inset-left)); padding-right: max(clamp(14px, 2.5vw, 40px), env(safe-area-inset-right)); pointer-events: none; }
+  .ust-panel > *, .alt-bilgi > * { pointer-events: auto; }
+  .ust-panel { top: 0; padding-top: max(clamp(12px, 2vw, 28px), env(safe-area-inset-top)); padding-bottom: clamp(28px, 4vw, 56px); display: flex; flex-direction: column; gap: clamp(8px, 1vw, 14px); background: linear-gradient(rgba(var(--perde), .92), rgba(var(--perde), .7) 65%, rgba(var(--perde), 0)); }
+  .alt-bilgi { bottom: 0; padding-top: clamp(40px, 6vw, 90px); padding-bottom: calc(clamp(32px, 2.4vw, 42px) + env(safe-area-inset-bottom)); display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; background: linear-gradient(rgba(var(--perde), 0), rgba(var(--perde), .9)); }
+  .olcum { display: flex; flex-direction: column; gap: 2px; }
+  .olcum.sag { text-align: right; align-items: flex-end; }
+  .olcum small { font-size: clamp(11px, 0.3vw + 9px, 14px); letter-spacing: 1px; text-transform: uppercase; color: var(--soluk); }
+  .olcum b { font-family: 'Space Grotesk', sans-serif; font-size: clamp(30px, 2.5vw + 20px, 72px); line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .olcum b .birim { font-size: .45em; font-weight: 500; color: var(--ikincil); margin-left: 4px; }
   .ust { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: clamp(13px, 0.4vw + 11px, 16px); }
-  .durum { font-weight: 600; color: var(--soluk); }
+  .durum { font-weight: 600; color: var(--soluk); flex: 1; text-align: center; }
   .dugme { min-height: clamp(36px, 1vw + 30px, 46px); padding: 0 clamp(12px, 1vw, 18px); border-radius: 10px; border: 1px solid var(--kenar); background: var(--kutu); color: var(--yazi); font: inherit; font-size: clamp(13px, 0.4vw + 11px, 16px); cursor: pointer; }
   button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
   .dugme[hidden] { display: none; }
-  .harita-not { position: absolute; left: 12px; right: 12px; top: 12px; z-index: 2; margin: 0; padding: 10px 12px; border-radius: 10px; background: rgba(11, 21, 48, .92); color: #E8EDF7; font-size: 13px; line-height: 1.45; }
+  .harita-not { position: fixed; left: 12px; right: 12px; top: 50%; transform: translateY(-50%); z-index: 3; margin: 0 auto; max-width: 520px; padding: 10px 12px; border-radius: 10px; background: rgba(11, 21, 48, .92); color: #E8EDF7; font-size: 13px; line-height: 1.45; }
   .harita-uyari { height: 100%; display: flex; align-items: center; justify-content: center; margin: 0; padding: 16px; text-align: center; font-size: 14px; color: var(--soluk); }
   .dugme[aria-pressed="true"] { border-color: var(--vurgu); }
   .dugme:disabled { opacity: .45; cursor: default; }
+  .ana { border: 0; background: var(--vurgu); color: var(--vurgu-yazi); font-weight: 700; }
   .dugmeler { display: flex; flex-wrap: wrap; gap: 8px; }
-  .sayac { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-  .etiket { font-size: clamp(12px, 0.3vw + 10px, 14px); letter-spacing: 1.5px; text-transform: uppercase; color: var(--soluk); }
-  h1 { margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: clamp(64px, 6vw + 40px, 150px); line-height: 1; font-variant-numeric: tabular-nums; }
-  .satir { display: flex; justify-content: space-between; font-size: clamp(13px, 0.4vw + 11px, 16px); }
-  .cubuk { position: relative; height: clamp(4px, 0.4vw, 6px); border-radius: 3px; background: var(--cizgi); margin: 14px 0; }
+  .rota { max-width: 900px; width: 100%; align-self: center; }
+  .satir { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px 14px; font-size: clamp(12px, 0.4vw + 10px, 15px); }
+  .cubuk { position: relative; height: clamp(4px, 0.4vw, 6px); border-radius: 3px; background: var(--cizgi); margin: 8px 0; }
   .cubuk span { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 3px; background: var(--vurgu); }
-  .kartlar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .kart { background: var(--kutu); border: 1px solid var(--cizgi); border-radius: 14px; padding: clamp(12px, 1.4vw, 20px) clamp(14px, 1.6vw, 22px); display: flex; flex-direction: column; gap: 4px; }
-  .kart small { font-size: clamp(12px, 0.3vw + 10px, 14px); color: var(--soluk); }
-  .kart b { font-size: clamp(16px, 0.5vw + 13px, 20px); font-weight: 600; }
-  .sure-alan { display: flex; align-items: baseline; gap: 6px; }
-  .sure-alan input { width: 4.2ch; padding: 0; border: 0; border-bottom: 1px dashed var(--kenar); background: transparent; color: var(--yazi); font: inherit; font-size: clamp(16px, 0.5vw + 13px, 20px); font-weight: 600; }
+  .sure-alan { display: inline-flex; align-items: baseline; gap: 4px; }
+  .sure-alan input { width: 4ch; padding: 0; border: 0; border-bottom: 1px dashed var(--kenar); background: transparent; color: var(--yazi); font: inherit; font-weight: 600; }
   .sure-alan input:focus { outline: none; border-bottom-color: var(--vurgu); }
-  .ana { margin-top: auto; width: 100%; min-height: clamp(52px, 1vw + 46px, 62px); border-radius: 14px; border: 0; background: var(--vurgu); color: var(--vurgu-yazi); font: inherit; font-size: clamp(16px, 0.4vw + 14px, 19px); font-weight: 700; cursor: pointer; }
+  /* Haritanın telif satırı en altta görünür kalır */
+  .cesium-viewer-bottom { z-index: 3; }
 
-  /* Harita gizliyken sayaç ekranı ortalanır */
+  /* Harita gizliyken yalnızca zemin rengi kalır */
   body.harita-kapali #harita { display: none; }
-  @media (min-width: 900px) { body.harita-kapali .panel { max-width: 640px; margin: 0 auto; } }
 
-  /* Sade mod: yalnızca sayaç, ilerleme çubuğu ve yüzde kalır */
-  body.sade #harita, body.sade .ust, body.sade .dugmeler, body.sade .kartlar, body.sade .ana, body.sade #varis-satiri { display: none; }
-  body.sade .panel { justify-content: center; max-width: 900px; margin: 0 auto; width: 100%; }
+  /* Sade mod: harita ve kontroller gizlenir, kalan süre ve mesafe kalır */
+  body.sade #harita, body.sade .ust-panel { display: none; }
   .sade-ipucu, .sade-cikis { display: none; }
-  body.sade .sade-ipucu { display: block; margin: 0; text-align: center; font-size: 13px; color: var(--soluk); }
-  body.sade .sade-cikis { display: block; position: fixed; right: 18px; bottom: 18px; }
+  body.sade .sade-ipucu { display: block; position: fixed; top: 24px; left: 0; right: 0; margin: 0; text-align: center; font-size: 13px; color: var(--soluk); }
+  body.sade .sade-cikis { display: block; position: fixed; right: 18px; top: 18px; z-index: 3; }
 </style>
 </head>
 <body>
-<div class="ekran">
-  <div id="harita" aria-label="Uçuş haritası"></div>
-  <div class="panel">
-    <div class="ust">
-      <button class="dugme" id="btn-bitir" type="button">Bitir</button>
-      <span class="durum" id="durum">Odak uçuşunda</span>
-    </div>
-    <div class="dugmeler">
-      <button class="dugme" id="btn-ses" type="button" aria-pressed="false">Ses</button>
-      <button class="dugme" id="btn-harita" type="button" aria-pressed="true">Harita</button>
-      <button class="dugme" id="btn-tam" type="button" aria-pressed="false">Tam ekran</button>
-      <button class="dugme" id="btn-sade" type="button" aria-pressed="false">Sade</button>
-      <button class="dugme" id="btn-tema" type="button" aria-pressed="true">Koyu</button>
-    </div>
-    <p class="sade-ipucu">Çıkmak için çift tıkla ya da Esc'ye bas</p>
-    <div class="sayac">
-      <span class="etiket" id="sayac-etiket">Kalan süre</span>
-      <h1 id="kalan">50:00</h1>
-    </div>
-    <div>
-      <div class="satir" style="font-weight: 600"><span id="kalkis-kod">IST</span><span id="varis-kod">--</span></div>
-      <div class="cubuk"><span id="cubuk-dolu"></span></div>
-      <div class="satir" style="color: var(--ikincil)"><span id="yuzde">%0 tamamlandı</span><span id="varis-satiri">Tahmini varış <span id="varis">--:--</span></span></div>
-    </div>
-    <div class="kartlar">
-      <div class="kart"><small>Uçuş evresi</small><b id="evre">Kalkış</b></div>
-      <label class="kart" for="sure-girdi"><small>Süre (5–180 dk)</small>
-        <span class="sure-alan"><input id="sure-girdi" type="number" min="5" max="180" step="1" value="50" inputmode="numeric"><b>dk</b></span>
-      </label>
-    </div>
-    <button class="ana" id="btn-duraklat" type="button">Duraklat</button>
+<div id="harita" aria-label="Uçuş haritası"></div>
+<div class="ust-panel">
+  <div class="ust">
+    <button class="dugme" id="btn-bitir" type="button">Bitir</button>
+    <span class="durum" id="durum">Odak uçuşunda</span>
+    <button class="dugme ana" id="btn-duraklat" type="button">Duraklat</button>
   </div>
+  <div class="dugmeler">
+    <button class="dugme" id="btn-ses" type="button" aria-pressed="false">Ses</button>
+    <button class="dugme" id="btn-harita" type="button" aria-pressed="true">Harita</button>
+    <button class="dugme" id="btn-tam" type="button" aria-pressed="false">Tam ekran</button>
+    <button class="dugme" id="btn-sade" type="button" aria-pressed="false">Sade</button>
+    <button class="dugme" id="btn-tema" type="button" aria-pressed="true">Koyu</button>
+  </div>
+  <div class="rota">
+    <div class="satir" style="font-weight: 600"><span id="kalkis-kod">IST</span><span id="varis-kod">--</span></div>
+    <div class="cubuk"><span id="cubuk-dolu"></span></div>
+    <div class="satir" style="color: var(--ikincil)">
+      <span id="yuzde">%0 tamamlandı</span>
+      <span>Evre: <b id="evre">Kalkış</b></span>
+      <label class="sure-alan" for="sure-girdi">Süre <input id="sure-girdi" type="number" min="5" max="180" step="1" value="50" inputmode="numeric"> dk</label>
+      <span>Tahmini varış <span id="varis">--:--</span></span>
+    </div>
+  </div>
+</div>
+<p class="sade-ipucu">Çıkmak için çift tıkla ya da Esc'ye bas</p>
+<div class="alt-bilgi">
+  <div class="olcum"><small id="sayac-etiket">Kalan süre</small><b id="kalan">50:00</b></div>
+  <div class="olcum sag"><small>Katedilen mesafe</small><b><span id="km-deger">0</span><span class="birim">km</span></b></div>
 </div>
 <button class="dugme sade-cikis" id="btn-sade-cikis" type="button">Sade moddan çık</button>
 
@@ -147,6 +133,15 @@
   // Tahmini varış başlangıçta bir kez hesaplanır, duraklatınca yeniden hesaplanmaz
   $('varis').textContent = saatYaz(Date.now() + toplamMs);
 
+  // Rotanın toplam uzunluğu (büyük daire mesafesi, km). Katedilen mesafe = toplam × ilerleme
+  const radyan = (d) => d * Math.PI / 180;
+  const TOPLAM_KM = (() => {
+    const e1 = radyan(ROTA_KALKIS.enlem), e2 = radyan(VARIS.enlem);
+    const de = e2 - e1, db = radyan(VARIS.boylam - ROTA_KALKIS.boylam);
+    const h = Math.sin(de / 2) ** 2 + Math.cos(e1) * Math.cos(e2) * Math.sin(db / 2) ** 2;
+    return 2 * 6371 * Math.asin(Math.sqrt(h));
+  })();
+
   const evreAdi = (p) => p >= 1 ? 'İniş' : p < 0.05 ? 'Kalkış' : p < 0.9 ? 'Seyir' : 'Alçalma';
 
   function ekraniGuncelle() {
@@ -155,6 +150,7 @@
     const sa = Math.floor(kalanSn / 3600), dk = Math.floor(kalanSn / 60) % 60, sn = kalanSn % 60;
     $('kalan').textContent = (sa > 0 ? sa + ':' : '') + iki(dk) + ':' + iki(sn);
     $('cubuk-dolu').style.width = (p * 100) + '%';
+    $('km-deger').textContent = Math.round(TOPLAM_KM * p).toLocaleString('tr-TR');
     $('yuzde').textContent = '%' + Math.floor(p * 100) + ' tamamlandı';
     $('evre').textContent = bitti && p < 1 ? 'Erken iniş' : evreAdi(p);
   }
