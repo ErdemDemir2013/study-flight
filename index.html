@@ -69,7 +69,7 @@
   .basla { width: 100%; min-height: clamp(54px, 1vw + 48px, 64px); border-radius: 14px; border: 0; background: var(--vurgu); color: var(--vurgu-yazi); font: inherit; font-size: clamp(16px, 0.4vw + 14px, 19px); font-weight: 700; cursor: pointer; }
 
   /* Biniş kartı: Başla'ya basınca kart gelir, koçanı kesilip ayrılır, kart yukarı uçar */
-  .bilet-perde { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(6, 12, 30, 0); pointer-events: none; transition: background-color .35s; }
+  .bilet-perde { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; gap: clamp(18px, 2.4vw, 32px); align-items: center; justify-content: center; padding: 20px; background: rgba(6, 12, 30, 0); pointer-events: none; transition: background-color .35s; }
   .bilet-perde[hidden] { display: none; }
   .bilet-perde.acik { background: rgba(6, 12, 30, .85); pointer-events: auto; }
   .bilet { position: relative; display: flex; width: min(100%, clamp(320px, 30vw + 260px, 620px)); color: #0B1530; opacity: 0; transform: translateY(40px) scale(.96); transition: transform .45s cubic-bezier(.2, .8, .2, 1), opacity .3s; }
@@ -99,6 +99,9 @@
   .bilet-perde.ayir .bilet-kesik { opacity: 0; transition: opacity .2s; }
   .bilet-perde.ayir .bilet-kocan { transform: translate(24px, 70px) rotate(16deg); opacity: 0; }
   .bilet-perde.ayir .bilet-ana { transform: rotate(-1.5deg); }
+  .bilet-hazir { width: min(100%, 360px); min-height: clamp(54px, 1vw + 48px, 64px); border-radius: 14px; border: 0; background: var(--vurgu); color: var(--vurgu-yazi); font: inherit; font-size: clamp(16px, 0.4vw + 14px, 19px); font-weight: 700; cursor: pointer; opacity: 0; transform: translateY(12px); transition: opacity .3s .35s, transform .3s .35s; }
+  .bilet-perde.acik .bilet-hazir { opacity: 1; transform: none; }
+  .bilet-perde.kes .bilet-hazir { opacity: 0; transition-delay: 0s; pointer-events: none; }
   .bilet-perde.ucur .bilet-ana { transform: translateY(-120vh) rotate(-4deg); transition-duration: .55s; transition-timing-function: cubic-bezier(.5, 0, .9, .4); }
 </style>
 </head>
@@ -158,6 +161,7 @@
       <div><small>Odak süresi</small><b id="b-kocan-sure">--</b></div>
     </div>
   </div>
+  <button class="bilet-hazir" id="bilet-hazir" type="button">Uçuşa hazır mısın?</button>
 </div>
 
 <script src="rotalar.js"></script>
@@ -227,10 +231,16 @@
     perde.hidden = false;
     perde.offsetWidth; // geçişin başlaması için önce görünür hale getir
     perde.classList.add('acik');
-    setTimeout(() => perde.classList.add('kes'), 900);
-    setTimeout(() => perde.classList.add('ayir'), 1350);
-    setTimeout(() => perde.classList.add('ucur'), 2000);
-    setTimeout(() => { location.href = adres; }, 2550);
+    // Bilet görünür; "Uçuşa hazır mısın?" düğmesine basılınca koçan kesilir
+    const hazir = document.getElementById('bilet-hazir');
+    hazir.disabled = false;
+    hazir.onclick = () => {
+      hazir.disabled = true;
+      perde.classList.add('kes');
+      setTimeout(() => perde.classList.add('ayir'), 450);
+      setTimeout(() => perde.classList.add('ucur'), 1100);
+      setTimeout(() => { location.href = adres; }, 1650);
+    };
   }
   // Geri tuşuyla sayfaya dönülünce kart kapalı ve buton açık olsun
   window.addEventListener('pageshow', (e) => {
