@@ -78,6 +78,7 @@
   <div class="dugmeler">
     <button class="dugme" id="btn-ses" type="button" aria-pressed="false">Ses</button>
     <button class="dugme" id="btn-harita" type="button" aria-pressed="true">Harita</button>
+    <button class="dugme" id="btn-uydu" type="button" aria-pressed="false" hidden>Uydu</button>
     <button class="dugme" id="btn-tam" type="button" aria-pressed="false">Tam ekran</button>
     <button class="dugme" id="btn-sade" type="button" aria-pressed="false">Sade</button>
     <button class="dugme" id="btn-tema" type="button" aria-pressed="true">Koyu</button>
@@ -105,6 +106,7 @@
   if (window.Cesium) Cesium.Ion.defaultAccessToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6IjlHSTFxNThzNk1oaEJNd00iLCJqdGkiOiJlMTZlMjE0YS1iZWRiLTQ1NDMtOGU3YS1iYjY0Y2VhOGU3ZDYiLCJpZCI6NTcyNDA3LCJzdWIiOiJFcmRlbURlbWlyMjAxMyIsImlzcyI6Imh0dHBzOi8vYXBpLmNlc2l1bS5jb20iLCJhdWQiOiJVbnRpdGxlZCIsImlhdCI6MTc5Nzg0NzExMX0.jQAz7U8MQKpVAImKlpFZcT1W9jqkNg3UqjQQO_AKIKQ';
 
   const HARITA_VARLIK_ID = 3830184; // Google Maps 2D Roadmap
+  const UYDU_VARLIK_ID = 2;          // Bing Maps Aerial (her ion hesabında hazır gelir)
   // Ana sayfada seçilen uçuş (adres satırındaki ?hedef=..). Kalkış ve rotalar rotalar.js dosyasında.
   const adresAyar = new URLSearchParams(location.search);
   const hedefKod = adresAyar.get('hedef');
@@ -350,6 +352,17 @@
     viewer.entities.add({
       position: new Cesium.CallbackPositionProperty(() => nokta(ilerleme()), false),
       billboard: { image: 'data:image/svg+xml,' + encodeURIComponent(ucakSvg), rotation: -rota.startHeading, alignedAxis: Cesium.Cartesian3.ZERO }
+    });
+
+    // Uydu görünümü: alttaki harita katmanı yol haritası ile uydu arasında değişir
+    const btnUydu = $('btn-uydu');
+    btnUydu.hidden = false;
+    btnUydu.addEventListener('click', () => {
+      const uydu = btnUydu.getAttribute('aria-pressed') !== 'true';
+      btnUydu.setAttribute('aria-pressed', String(uydu));
+      viewer.imageryLayers.removeAll();
+      viewer.imageryLayers.add(Cesium.ImageryLayer.fromProviderAsync(
+        Cesium.IonImageryProvider.fromAssetId(uydu ? UYDU_VARLIK_ID : HARITA_VARLIK_ID)));
     });
 
     // Rotayı haritaya sığdır. Pencere boyutu değişince harita kısa bir geçişle yeniden ortalanır.
