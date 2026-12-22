@@ -223,8 +223,6 @@
     yaz('b-varis-kod', varis.kod); yaz('b-varis-sehir', varis.sehir);
     yaz('b-kalkis-saat', saatYaz(simdi)); yaz('b-varis-saat', saatYaz(simdi + dk * 60000));
     yaz('b-sure', sureYaz(dk)); yaz('b-kocan-kod', varis.kod); yaz('b-kocan-sure', sureYaz(dk));
-    // Hareket azaltma ayarı açıksa animasyon atlanır
-    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { location.href = adres; return; }
     basla.disabled = true;
     perde.hidden = false;
     perde.offsetWidth; // geçişin başlaması için önce görünür hale getir
