@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Çalışma Uçuşu · Uçuş</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://cesium.com/downloads/cesiumjs/releases/1.148/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+<script src="https://cesium.com/downloads/cesiumjs/releases/1.148/Build/Cesium/Cesium.js"></script>
+<script src="rotalar.js"></script>
+<script src="anons.js"></script>
+<style>
+  /* Renkler: koyu tema varsayılan, "Koyu" düğmesi açık temaya geçirir */
+  :root {
+    --zemin: #060C1E; --ekran: #0B1530; --yazi: #E8EDF7; --soluk: #9FB0D0; --ikincil: #B9C6DF;
+    --kutu: #13204A; --cizgi: #22325C; --kenar: #2A3A63; --vurgu: #F5B547; --vurgu-yazi: #0B1530;
+  }
+  body.acik {
+    --zemin: #DCE3F0; --ekran: #F4F6FB; --yazi: #0B1530; --soluk: #4A5878; --ikincil: #3A4766;
+    --kutu: #FFFFFF; --cizgi: #D3DBEA; --kenar: #C2CCE0; --vurgu: #E3A12F; --vurgu-yazi: #0B1530;
+  }
+
+  /* Harita tüm ekranı kaplar; kontroller üstte, kalan süre ve mesafe altta haritanın üzerinde durur.
+     Ölçüler pencere genişliğiyle birlikte yumuşakça büyüyüp küçülür (clamp + vw). */
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body { margin: 0; min-height: 100vh; min-height: 100dvh; overflow: hidden; background: var(--ekran); font-family: Inter, sans-serif; color: var(--yazi); transition: background-color .3s, color .3s; }
+  body { --perde: 6, 12, 30; }
+  body.acik { --perde: 244, 246, 251; }
+  #harita { position: fixed; inset: 0; }
+  .ust-panel, .alt-bilgi { position: fixed; left: 0; right: 0; z-index: 2; padding-left: max(clamp(14px, 2.5vw, 40px), env(safe-area-inset-left)); padding-right: max(clamp(14px, 2.5vw, 40px), env(safe-area-inset-right)); pointer-events: none; }
+  .ust-panel > *, .alt-bilgi > * { pointer-events: auto; }
+  .ust-panel { top: 0; padding-top: max(clamp(12px, 2vw, 28px), env(safe-area-inset-top)); padding-bottom: clamp(28px, 4vw, 56px); display: flex; flex-direction: column; gap: clamp(8px, 1vw, 14px); background: linear-gradient(rgba(var(--perde), .92), rgba(var(--perde), .7) 65%, rgba(var(--perde), 0)); }
+  .alt-bilgi { bottom: 0; padding-top: clamp(40px, 6vw, 90px); padding-bottom: calc(clamp(32px, 2.4vw, 42px) + env(safe-area-inset-bottom)); display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: clamp(10px, 1.2vw, 18px) 16px; background: linear-gradient(rgba(var(--perde), 0), rgba(var(--perde), .9)); }
+  .olcum { display: flex; flex-direction: column; gap: 2px; }
+  .olcum.sag { text-align: right; align-items: flex-end; }
+  .olcum small { font-size: clamp(11px, 0.3vw + 9px, 14px); letter-spacing: 1px; text-transform: uppercase; color: var(--soluk); }
+  .olcum b { font-family: 'Space Grotesk', sans-serif; font-size: clamp(30px, 2.5vw + 20px, 72px); line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .olcum b .birim { font-size: .45em; font-weight: 500; color: var(--ikincil); margin-left: 4px; }
+  .ust { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: clamp(13px, 0.4vw + 11px, 16px); }
+  .durum { font-weight: 600; color: var(--soluk); flex: 1; text-align: center; }
+  .dugme { min-height: clamp(36px, 1vw + 30px, 46px); padding: 0 clamp(12px, 1vw, 18px); border-radius: 10px; border: 1px solid var(--kenar); background: var(--kutu); color: var(--yazi); font: inherit; font-size: clamp(13px, 0.4vw + 11px, 16px); cursor: pointer; }
+  button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .dugme[hidden] { display: none; }
+  .harita-not { position: fixed; left: 12px; right: 12px; top: 50%; transform: translateY(-50%); z-index: 3; margin: 0 auto; max-width: 520px; padding: 10px 12px; border-radius: 10px; background: rgba(11, 21, 48, .92); color: #E8EDF7; font-size: 13px; line-height: 1.45; }
+  .harita-uyari { height: 100%; display: flex; align-items: center; justify-content: center; margin: 0; padding: 16px; text-align: center; font-size: 14px; color: var(--soluk); }
+  .dugme[aria-pressed="true"] { border-color: var(--vurgu); }
+  .dugme:disabled { opacity: .45; cursor: default; }
+  .ana { border: 0; background: var(--vurgu); color: var(--vurgu-yazi); font-weight: 700; }
+  .dugmeler { display: flex; flex-wrap: wrap; gap: 8px; }
+  .rota { flex-basis: 100%; }
+  .satir { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px 14px; font-size: clamp(12px, 0.4vw + 10px, 15px); }
+  .cubuk { position: relative; height: clamp(4px, 0.4vw, 6px); border-radius: 3px; background: var(--cizgi); margin: 8px 0; }
+  .cubuk span { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 3px; background: var(--vurgu); }
+  .sure-alan { display: inline-flex; align-items: baseline; gap: 4px; }
+  .sure-alan input { width: 4ch; padding: 0; border: 0; border-bottom: 1px dashed var(--kenar); background: transparent; color: var(--yazi); font: inherit; font-weight: 600; }
+  .sure-alan input:focus { outline: none; border-bottom-color: var(--vurgu); }
+  /* Haritanın telif satırı en altta görünür kalır */
+  .cesium-viewer-bottom { z-index: 3; }
+
+  /* Harita gizliyken yalnızca zemin rengi kalır */
+  body.harita-kapali #harita { display: none; }
+
+  /* Sade mod: harita ve kontroller gizlenir, kalan süre ve mesafe kalır */
+  body.sade #harita, body.sade .ust-panel { display: none; }
+  .sade-ipucu, .sade-cikis { display: none; }
+  body.sade .sade-ipucu { display: block; position: fixed; top: 24px; left: 0; right: 0; margin: 0; text-align: center; font-size: 13px; color: var(--soluk); }
+  body.sade .sade-cikis { display: block; position: fixed; right: 18px; top: 18px; z-index: 3; }
+  /* Bitir'e basılınca: ekranda "Başarısız" yazar, sonra uçuş seçimine dönülür */
+  .basarisiz { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: rgba(6, 12, 30, .92); color: #E8EDF7; text-align: center; animation: belir .3s ease-out; }
+  .basarisiz[hidden] { display: none; }
+  .basarisiz b { font-family: 'Space Grotesk', sans-serif; font-size: clamp(40px, 4vw + 24px, 96px); color: #FF6B6B; }
+  .basarisiz span { font-size: clamp(14px, 0.4vw + 12px, 17px); color: #B9C6DF; }
+  @keyframes belir { from { opacity: 0; } to { opacity: 1; } }
+  /* Süre dolunca: uçuş bilgileri, yeşil "Başarılı" ve altında Ana Menü / Yeniden Başla düğmeleri */
+  .basarili { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; background: rgba(6, 12, 30, .92); color: #E8EDF7; text-align: center; animation: belir .3s ease-out; }
+  .basarili[hidden] { display: none; }
+  .basarili > b { font-family: 'Space Grotesk', sans-serif; font-size: clamp(40px, 4vw + 24px, 96px); color: #4ADE80; line-height: 1; }
+  .ozet { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 36px; }
+  .ozet div { display: flex; flex-direction: column; gap: 4px; }
+  .ozet small { font-size: 13px; color: #9FB0D0; }
+  .ozet strong { font-family: 'Space Grotesk', sans-serif; font-size: clamp(18px, 0.8vw + 14px, 26px); color: #E8EDF7; }
+  .son-dugmeler { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .son-dugmeler button { border: 0; border-radius: 999px; padding: 12px 26px; font: 600 16px Inter, sans-serif; cursor: pointer; color: #0B1530; transition: transform .15s, filter .15s; }
+  .son-dugmeler button:hover { filter: brightness(1.08); transform: translateY(-1px); }
+  .son-dugmeler button:focus-visible { outline: 3px solid #E8EDF7; outline-offset: 3px; }
+  #btn-ana-menu { background: #FACC15; }
+  #btn-yeniden { background: #FFFFFF; }
+</style>
+</head>
+<body>
+<div id="harita" aria-label="Uçuş haritası"></div>
+<div class="ust-panel">
+  <div class="ust">
+    <button class="dugme" id="btn-bitir" type="button">Bitir</button>
+    <span class="durum" id="durum">Odak uçuşunda</span>
+    <button class="dugme ana" id="btn-duraklat" type="button">Duraklat</button>
+  </div>
+  <div class="dugmeler">
+    <button class="dugme" id="btn-ses" type="button" aria-pressed="false">Ses</button>
+    <button class="dugme" id="btn-harita" type="button" aria-pressed="true">Harita</button>
+    <button class="dugme" id="btn-uydu" type="button" aria-pressed="false" hidden>Uydu</button>
+    <button class="dugme" id="btn-tam" type="button" aria-pressed="false">Tam ekran</button>
+    <button class="dugme" id="btn-sade" type="button" aria-pressed="false">Sade</button>
+    <button class="dugme" id="btn-tema" type="button" aria-pressed="true">Koyu</button>
+  </div>
+</div>
+<p class="sade-ipucu">Çıkmak için çift tıkla ya da Esc'ye bas</p>
+<div class="alt-bilgi">
+  <div class="rota">
+    <div class="satir" style="font-weight: 600"><span id="kalkis-kod">IST</span><span id="varis-kod">--</span></div>
+    <div class="cubuk"><span id="cubuk-dolu"></span></div>
+    <div class="satir" style="color: var(--ikincil)">
+      <span id="yuzde">%0 tamamlandı</span>
+      <span>Evre: <b id="evre">Kalkış</b></span>
+      <label class="sure-alan" for="sure-girdi">Süre <input id="sure-girdi" type="number" min="5" max="180" step="1" value="50" inputmode="numeric"> dk</label>
+      <span>Tahmini varış <span id="varis">--:--</span></span>
+    </div>
+  </div>
+  <div class="olcum"><small id="sayac-etiket">Kalan süre</small><b id="kalan">50:00</b></div>
+  <div class="olcum sag"><small>Katedilen mesafe</small><b><span id="km-deger">0</span><span class="birim">km</span></b></div>
+</div>
+<div class="basarisiz" id="basarisiz" hidden role="alert"><b>Başarısız</b><span>Uçuş seçimine dönülüyor…</span></div>
+<div class="basarili" id="basarili" hidden role="alert">
+  <div class="ozet">
+    <div><small>Odaklanılan süre</small><strong id="ozet-sure">--</strong></div>
+    <div><small>Katedilen mesafe</small><strong id="ozet-km">--</strong></div>
+    <div><small>İstikamet</small><strong id="ozet-rota">--</strong></div>
+  </div>
+  <b>Başarılı</b>
+  <div class="son-dugmeler">
+    <button type="button" id="btn-ana-menu">Ana Menü</button>
+    <button type="button" id="btn-yeniden">Yeniden Başla</button>
+  </div>
+</div>
+<button class="dugme sade-cikis" id="btn-sade-cikis" type="button">Sade moddan çık</button>
+
+<script>
+  // Cesium ion > Access Tokens sayfasından aldığın token'ı tırnakların arasına yapıştır.
+  if (window.Cesium) Cesium.Ion.defaultAccessToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6IjlHSTFxNThzNk1oaEJNd00iLCJqdGkiOiJlMTZlMjE0YS1iZWRiLTQ1NDMtOGU3YS1iYjY0Y2VhOGU3ZDYiLCJpZCI6NTcyNDA3LCJzdWIiOiJFcmRlbURlbWlyMjAxMyIsImlzcyI6Imh0dHBzOi8vYXBpLmNlc2l1bS5jb20iLCJhdWQiOiJVbnRpdGxlZCIsImlhdCI6MTc5Nzg0NzExMX0.jQAz7U8MQKpVAImKlpFZcT1W9jqkNg3UqjQQO_AKIKQ';
+
+  const HARITA_VARLIK_ID = 3830184; // Google Maps 2D Roadmap
+  const UYDU_VARLIK_ID = 2;          // Bing Maps Aerial (her ion hesabında hazır gelir)
+  // Ana sayfada seçilen uçuş (adres satırındaki ?hedef=..). Kalkış ve rotalar rotalar.js dosyasında.
+  const adresAyar = new URLSearchParams(location.search);
+  const hedefKod = adresAyar.get('hedef');
+  const kalkisKod = adresAyar.get('kalkis') || KALKIS.kod;
+  const VARIS = ROTALAR.find((r) => r.kod === hedefKod && r.kalkis.kod === kalkisKod) || ROTALAR.find((r) => r.kod === 'ADB');
+  const ROTA_KALKIS = VARIS.kalkis;
+  // Odak süresi = uçuşun gerçek süresi. Ana sayfada "Özel süre" seçildiyse ?sure=.. kullanılır.
+  const ozelSure = Math.round(Number(adresAyar.get('sure')));
+  const SURE_DK = Number.isFinite(ozelSure) && ozelSure > 0 ? Math.min(180, Math.max(5, ozelSure)) : VARIS.dk;
+
+  // ---------- Zamanlayıcı ----------
+  let toplamMs = SURE_DK * 60 * 1000;
+  let gecenMs = 0;     // duraklatmalar hariç geçen süre
+  let sonTik = null;   // çalışırken son ölçüm anı, duraklatılmışken null
+  let bitti = false;
+
+  const iki = (n) => String(n).padStart(2, '0');
+  const saatYaz = (t) => { const d = new Date(t); return iki(d.getHours()) + ':' + iki(d.getMinutes()); };
+  const ilerleme = () => Math.min(gecenMs / toplamMs, 1);
+  const $ = (id) => document.getElementById(id);
+  $('sure-girdi').value = SURE_DK;
+  $('kalkis-kod').textContent = ROTA_KALKIS.kod;
+  $('varis-kod').textContent = VARIS.kod;
+  document.title = 'Çalışma Uçuşu · ' + ROTA_KALKIS.kod + ' → ' + VARIS.kod;
+
+  // Tahmini varış başlangıçta bir kez hesaplanır, duraklatınca yeniden hesaplanmaz
+  $('varis').textContent = saatYaz(Date.now() + toplamMs);
+
+  // Rotanın toplam uzunluğu (büyük daire mesafesi, km). Katedilen mesafe = toplam × ilerleme
+  const radyan = (d) => d * Math.PI / 180;
+  const TOPLAM_KM = (() => {
+    const e1 = radyan(ROTA_KALKIS.enlem), e2 = radyan(VARIS.enlem);
+    const de = e2 - e1, db = radyan(VARIS.boylam - ROTA_KALKIS.boylam);
+    const h = Math.sin(de / 2) ** 2 + Math.cos(e1) * Math.cos(e2) * Math.sin(db / 2) ** 2;
+    return 2 * 6371 * Math.asin(Math.sqrt(h));
+  })();
+
+  const evreAdi = (p) => p >= 1 ? 'İniş' : p < 0.05 ? 'Kalkış' : p < 0.9 ? 'Seyir' : 'Alçalma';
+
+  function ekraniGuncelle() {
+    const p = ilerleme();
+    const kalanSn = Math.max(Math.ceil((toplamMs - gecenMs) / 1000), 0);
+    const sa = Math.floor(kalanSn / 3600), dk = Math.floor(kalanSn / 60) % 60, sn = kalanSn % 60;
+    $('kalan').textContent = (sa > 0 ? sa + ':' : '') + iki(dk) + ':' + iki(sn);
+    $('cubuk-dolu').style.width = (p * 100) + '%';
+    $('km-deger').textContent = Math.round(TOPLAM_KM * p).toLocaleString('tr-TR');
+    $('yuzde').textContent = '%' + Math.floor(p * 100) + ' tamamlandı';
+    $('evre').textContent = bitti && p < 1 ? 'Erken iniş' : evreAdi(p);
+  }
+
+  function tik() {
+    if (sonTik !== null) {
+      const simdi = performance.now();
+      gecenMs += simdi - sonTik;
+      sonTik = simdi;
+      if (gecenMs >= toplamMs) { gecenMs = toplamMs; ucusuBitir(); }
+    }
+    ekraniGuncelle();
+  }
+
+  const btnDuraklat = $('btn-duraklat');
+  // Başlarken, devam ederken, duraklatırken ve bitince "din-dun" anonsu çalar (anons.js)
+  function baslat(sessiz) { sonTik = performance.now(); btnDuraklat.textContent = 'Duraklat'; $('durum').textContent = 'Odak uçuşunda'; if (!sessiz) { dinDun(); motoruGuncelle(); } }
+  function duraklat() { tik(); sonTik = null; btnDuraklat.textContent = 'Devam et'; $('durum').textContent = 'Duraklatıldı'; dinDun(); motoruGuncelle(); }
+
+  function ucusuBitir() {
+    sonTik = null;
+    bitti = true;
+    const tamam = gecenMs >= toplamMs;
+    $('durum').textContent = tamam ? 'Güvenli iniş' : 'Uçuş erken bitirildi';
+    $('sayac-etiket').textContent = tamam ? 'Uçuş tamamlandı' : 'Uçuş bitirildi';
+    btnDuraklat.textContent = 'Yeniden başla';
+    $('btn-bitir').disabled = true;
+    motoruGuncelle();
+    dinDun();
+    ekraniGuncelle();
+    if (tamam) basariliGoster();
+  }
+
+  // Başarılı ekranı: odaklanılan süre, katedilen mesafe ve istikamet
+  function basariliGoster() {
+    const topDk = Math.round(gecenMs / 60000);
+    const sa = Math.floor(topDk / 60), dk = topDk % 60;
+    $('ozet-sure').textContent = sa > 0 ? sa + ' sa ' + dk + ' dk' : dk + ' dk';
+    $('ozet-km').textContent = Math.round(TOPLAM_KM * ilerleme()).toLocaleString('tr-TR') + ' km';
+    $('ozet-rota').textContent = ROTA_KALKIS.sehir + ' → ' + VARIS.sehir;
+    $('basarili').hidden = false;
+    $('btn-ana-menu').focus();
+  }
+
+  function yenidenBaslat() {
+    gecenMs = 0; bitti = false;
+    $('sayac-etiket').textContent = 'Kalan süre';
+    $('btn-bitir').disabled = false;
+    $('varis').textContent = saatYaz(Date.now() + toplamMs);
+    baslat();
+    ekraniGuncelle();
+  }
+
+  // Süreyi değiştirme: geçen süre korunur, kalan süre ve tahmini varış yeniden hesaplanır
+  const sureGirdi = $('sure-girdi');
+  function sureyiUygula() {
+    let dk = Math.round(Number(sureGirdi.value));
+    if (!Number.isFinite(dk)) dk = toplamMs / 60000;
+    dk = Math.min(180, Math.max(5, dk));
+    sureGirdi.value = dk;
+    tik();
+    toplamMs = dk * 60 * 1000;
+    if (!bitti) {
+      if (gecenMs >= toplamMs) { gecenMs = toplamMs; ucusuBitir(); }
+      else $('varis').textContent = saatYaz(Date.now() + (toplamMs - gecenMs));
+    }
+    ekraniGuncelle();
+  }
+  sureGirdi.addEventListener('change', sureyiUygula);
+  sureGirdi.addEventListener('keydown', (e) => { if (e.key === 'Enter') sureGirdi.blur(); });
+
+  btnDuraklat.addEventListener('click', () => {
+    if (bitti) yenidenBaslat();
+    else if (sonTik === null) baslat();
+    else duraklat();
+  });
+  $('btn-bitir').addEventListener('click', () => {
+    tik(); ucusuBitir();
+    $('basarisiz').hidden = false;
+    setTimeout(() => { location.href = 'index.html'; }, 2000);
+  });
+  $('btn-ana-menu').addEventListener('click', () => { location.href = 'index.html'; });
+  $('btn-yeniden').addEventListener('click', () => { $('basarili').hidden = true; yenidenBaslat(); });
+
+  // ---------- Ses: tarayıcıda üretilen yumuşak kabin uğultusu ----------
+  let sesBaglam = null, sesKazanc = null;
+  const btnSes = $('btn-ses');
+  const SesBaglami = window.AudioContext || window.webkitAudioContext;
+  if (!SesBaglami) btnSes.hidden = true; // ses desteklenmiyorsa düğme gizlenir
+  // motorIstek: kullanıcının Ses düğmesiyle verdiği tercih. Uğultu yalnızca bu açıkken
+  // ve uçuş akarken duyulur; duraklatınca / bitince susar, devam edince geri gelir.
+  let motorIstek = false;
+  const ucusAkiyor = () => sonTik !== null && !bitti;
+  function motoruGuncelle() {
+    if (motorIstek && ucusAkiyor()) motoruCal();
+    else motoruSustur();
+  }
+  function motoruCal() {
+    if (!sesBaglam) {
+      sesBaglam = new SesBaglami();
+      const uzunluk = sesBaglam.sampleRate * 4;
+      const tampon = sesBaglam.createBuffer(1, uzunluk, sesBaglam.sampleRate);
+      const veri = tampon.getChannelData(0);
+      let son = 0;
+      for (let i = 0; i < uzunluk; i++) { // kahverengi gürültü
+        son = (son + 0.02 * (Math.random() * 2 - 1)) / 1.02;
+        veri[i] = son * 3.5;
+      }
+      const kaynak = sesBaglam.createBufferSource();
+      kaynak.buffer = tampon; kaynak.loop = true;
+      const suzgec = sesBaglam.createBiquadFilter();
+      suzgec.type = 'lowpass'; suzgec.frequency.value = 500;
+      sesKazanc = sesBaglam.createGain(); sesKazanc.gain.value = 0;
+      // Eski Safari connect() zincirini desteklemediği için tek tek bağlanır
+      kaynak.connect(suzgec); suzgec.connect(sesKazanc); sesKazanc.connect(sesBaglam.destination);
+      kaynak.start();
+    }
+    sesBaglam.resume();
+    sesKazanc.gain.setTargetAtTime(0.6, sesBaglam.currentTime, 0.4);
+  }
+  function motoruSustur() {
+    if (sesKazanc) sesKazanc.gain.setTargetAtTime(0, sesBaglam.currentTime, 0.2);
+  }
+  btnSes.addEventListener('click', () => {
+    motorIstek = !motorIstek;
+    btnSes.setAttribute('aria-pressed', String(motorIstek));
+    motoruGuncelle();
+  });
+
+  // ---------- Harita göster / gizle ----------
+  const btnHarita = $('btn-harita');
+  btnHarita.addEventListener('click', () => {
+    const kapali = document.body.classList.toggle('harita-kapali');
+    btnHarita.setAttribute('aria-pressed', String(!kapali));
+  });
+
+  // ---------- Tam ekran ----------
+  const btnTam = $('btn-tam');
+  // Safari eski önekli (webkit) adları kullanır; iPhone tam ekranı hiç desteklemez
+  const kok = document.documentElement;
+  const tamEkranAc = kok.requestFullscreen || kok.webkitRequestFullscreen;
+  const tamEkranKapat = document.exitFullscreen || document.webkitExitFullscreen;
+  const tamEkranda = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  if (!tamEkranAc) btnTam.hidden = true;
+  btnTam.addEventListener('click', () => {
+    if (tamEkranda()) tamEkranKapat.call(document);
+    else tamEkranAc.call(kok);
+  });
+  const tamEkranDegisti = () => btnTam.setAttribute('aria-pressed', String(tamEkranda()));
+  document.addEventListener('fullscreenchange', tamEkranDegisti);
+  document.addEventListener('webkitfullscreenchange', tamEkranDegisti);
+
+  // ---------- Sade mod ----------
+  const btnSade = $('btn-sade');
+  function sadeAyarla(acik) {
+    document.body.classList.toggle('sade', acik);
+    btnSade.setAttribute('aria-pressed', String(acik));
+  }
+  btnSade.addEventListener('click', () => sadeAyarla(true));
+  $('btn-sade-cikis').addEventListener('click', () => sadeAyarla(false));
+  document.addEventListener('dblclick', () => { if (document.body.classList.contains('sade')) sadeAyarla(false); });
+  // Dokunmatik ekranlarda çift dokunma (bazı mobil tarayıcılar dblclick göndermez)
+  let sonDokunma = 0;
+  document.addEventListener('touchend', () => {
+    const simdi = Date.now();
+    if (simdi - sonDokunma < 350 && document.body.classList.contains('sade')) sadeAyarla(false);
+    sonDokunma = simdi;
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') sadeAyarla(false); });
+
+  // ---------- Koyu / açık tema ----------
+  const btnTema = $('btn-tema');
+  btnTema.addEventListener('click', () => {
+    const acik = document.body.classList.toggle('acik');
+    btnTema.setAttribute('aria-pressed', String(!acik));
+  });
+
+  // ---------- Harita ----------
+  // Harita yüklenemezse (internet yok, WebGL yok, eski tarayıcı) sayaç ve düğmeler yine çalışır
+  function haritaUyarisi(metin) {
+    const kutu = $('harita');
+    kutu.textContent = '';
+    const p = document.createElement('p');
+    p.className = 'harita-uyari';
+    p.textContent = metin;
+    kutu.append(p);
+  }
+  function haritayiKur() {
+    const viewer = new Cesium.Viewer('harita', {
+      sceneMode: Cesium.SceneMode.SCENE2D,
+      baseLayer: Cesium.ImageryLayer.fromProviderAsync(Cesium.IonImageryProvider.fromAssetId(HARITA_VARLIK_ID)),
+      animation: false, timeline: false, baseLayerPicker: false, geocoder: false,
+      homeButton: false, sceneModePicker: false, navigationHelpButton: false,
+      fullscreenButton: false, infoBox: false, selectionIndicator: false
+    });
+
+    const baslangic = Cesium.Cartographic.fromDegrees(ROTA_KALKIS.boylam, ROTA_KALKIS.enlem);
+    const bitis = Cesium.Cartographic.fromDegrees(VARIS.boylam, VARIS.enlem);
+    const rota = new Cesium.EllipsoidGeodesic(baslangic, bitis);
+    const nokta = (t) => {
+      const c = rota.interpolateUsingFraction(t);
+      return Cesium.Cartesian3.fromRadians(c.longitude, c.latitude);
+    };
+
+    // Rota: büyük daire (gerçek uçuş yolu) boyunca sık noktalarla çizilen kesiksiz sarı çizgi.
+    // Düz haritada büyük daire kavis gibi görünür; rota uzadıkça kavis de belirginleşir.
+    // Nokta sayısı mesafeyle artar ki uzun rotalarda da kavis pürüzsüz olsun.
+    const ADIM = Math.min(256, Math.max(32, Math.round(TOPLAM_KM / 25)));
+    const tumRota = Array.from({ length: ADIM + 1 }, (_, i) => nokta(i / ADIM));
+    viewer.entities.add({ polyline: {
+      // CallbackProperty ile çizilen çizgi yardımcı betik (worker) gerektirmez; dosyadan açınca da görünür
+      positions: new Cesium.CallbackProperty(() => tumRota, false), width: 4,
+      arcType: Cesium.ArcType.NONE, // noktalar zaten büyük daire üzerinde; aralarını düz birleştir
+      material: Cesium.Color.fromCssColorString('#F5B547')
+    }});
+
+    [ROTA_KALKIS, VARIS].forEach((h) => viewer.entities.add({
+      position: Cesium.Cartesian3.fromDegrees(h.boylam, h.enlem),
+      point: { pixelSize: 10, color: Cesium.Color.fromCssColorString('#F5B547'), outlineColor: Cesium.Color.WHITE, outlineWidth: 2 },
+      label: { text: h.kod, font: '600 13px Inter, sans-serif', fillColor: Cesium.Color.fromCssColorString('#0B1530'),
+               outlineColor: Cesium.Color.WHITE, outlineWidth: 3, style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+               pixelOffset: new Cesium.Cartesian2(0, 18) }
+    }));
+
+    // Uçak simgesi: iz bırakmadan sarı çizginin üstünde ilerler, burnu kavis boyunca o anki yöne döner
+    const yonAl = (t) => {
+      if (t >= 0.999) return rota.endHeading;
+      return new Cesium.EllipsoidGeodesic(rota.interpolateUsingFraction(t), bitis).startHeading;
+    };
+    const ucakSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="#F5B547" stroke="#0B1530" stroke-width="0.8" d="M21 12l-8-2V5.5a1.5 1.5 0 0 0-3 0V10l-7 2v2l7-1v4l-2 1.5V20l3.5-1 3.5 1v-1.5L13 17v-4l8 1z"/></svg>';
+    viewer.entities.add({
+      position: new Cesium.CallbackPositionProperty(() => nokta(ilerleme()), false),
+      billboard: { image: 'data:image/svg+xml,' + encodeURIComponent(ucakSvg), rotation: new Cesium.CallbackProperty(() => -yonAl(ilerleme()), false), alignedAxis: Cesium.Cartesian3.ZERO }
+    });
+
+    // Uydu görünümü: alttaki harita katmanı yol haritası ile uydu arasında değişir
+    const btnUydu = $('btn-uydu');
+    btnUydu.hidden = false;
+    btnUydu.addEventListener('click', () => {
+      const uydu = btnUydu.getAttribute('aria-pressed') !== 'true';
+      btnUydu.setAttribute('aria-pressed', String(uydu));
+      viewer.imageryLayers.removeAll();
+      viewer.imageryLayers.add(Cesium.ImageryLayer.fromProviderAsync(
+        Cesium.IonImageryProvider.fromAssetId(uydu ? UYDU_VARLIK_ID : HARITA_VARLIK_ID)));
+    });
+
+    // Rotayı haritaya sığdır. Pencere boyutu değişince harita kısa bir geçişle yeniden ortalanır.
+    // Kenar payı rotanın uzunluğuna göre büyür
+    const payB = Math.max(0.8, Math.abs(ROTA_KALKIS.boylam - VARIS.boylam) * 0.25);
+    const payE = Math.max(0.6, Math.abs(ROTA_KALKIS.enlem - VARIS.enlem) * 0.25);
+    const rotaKutusu = Cesium.Rectangle.fromDegrees(
+      Math.min(ROTA_KALKIS.boylam, VARIS.boylam) - payB, Math.min(ROTA_KALKIS.enlem, VARIS.enlem) - payE,
+      Math.max(ROTA_KALKIS.boylam, VARIS.boylam) + payB, Math.max(ROTA_KALKIS.enlem, VARIS.enlem) + payE);
+    const ortala = (sure) => viewer.camera.flyTo({ destination: rotaKutusu, duration: sure });
+    ortala(0);
+    let boyutZamanlayici;
+    const yenidenOrtala = () => {
+      clearTimeout(boyutZamanlayici);
+      boyutZamanlayici = setTimeout(() => ortala(0.8), 150);
+    };
+    if (window.ResizeObserver) new ResizeObserver(yenidenOrtala).observe($('harita'));
+    else window.addEventListener('resize', yenidenOrtala);
+
+    // Sayfa dosyadan (file://) açıldıysa bazı tarayıcılar (Edge, Chrome) haritanın yardımcı betiklerini engeller
+    if (location.protocol === 'file:') {
+      setTimeout(() => {
+        if (viewer.scene.globe.tilesLoaded) return;
+        const not = document.createElement('p');
+        not.className = 'harita-not';
+        not.textContent = 'Bu tarayıcı, dosyadan açılan sayfada haritayı yüklemiyor. Klasörü VS Code\'da açıp index.html dosyasına sağ tıklayıp "Open with Live Server" ile aç.';
+        $('harita').append(not);
+      }, 6000);
+    }
+  }
+  if (!window.Cesium) haritaUyarisi('Harita yüklenemedi. İnternet bağlantını kontrol et; sayaç yine çalışıyor.');
+  else {
+    try { haritayiKur(); }
+    catch (hata) { console.error(hata); haritaUyarisi('Bu tarayıcı haritayı gösteremiyor (WebGL gerekli); sayaç yine çalışıyor.'); }
+  }
+
+  // ---------- Başlat ----------
+  // Kalkış anonsu ana sayfada "Uçuşa hazır mısın?" düğmesine basılınca çalınır; burada sessiz başlar
+  baslat(true);
+  ekraniGuncelle();
+  setInterval(tik, 250);
+</script>
+</body>
+</html>

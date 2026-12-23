@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Çalışma Uçuşu</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --zemin: #060C1E; --ekran: #0B1530; --yazi: #E8EDF7; --soluk: #9FB0D0; --ikincil: #B9C6DF;
+    --kutu: #13204A; --kenar: #2A3A63; --vurgu: #F5B547; --vurgu-yazi: #0B1530;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  body { margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; justify-content: center; background: var(--zemin); font-family: Inter, sans-serif; color: var(--yazi); }
+  /* Ölçüler pencere genişliğiyle birlikte yumuşakça büyür (clamp + vw) */
+  .ekran {
+    width: min(100%, 760px);
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: var(--ekran);
+    padding: clamp(24px, 3vw, 48px) clamp(18px, 2.5vw, 40px);
+    display: flex; flex-direction: column; gap: clamp(20px, 2.2vw, 32px);
+  }
+  .marka { display: flex; align-items: center; gap: 10px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(18px, 0.6vw + 14px, 22px); letter-spacing: .5px; }
+  .ust-yazi { margin: 0; font-size: clamp(12px, 0.3vw + 10px, 14px); letter-spacing: 1.5px; text-transform: uppercase; color: var(--soluk); }
+  h1 { margin: 8px 0; font-family: 'Space Grotesk', sans-serif; font-size: clamp(30px, 2vw + 22px, 52px); line-height: 1.15; }
+  .aciklama { margin: 0; font-size: clamp(14px, 0.4vw + 12px, 17px); line-height: 1.5; color: var(--ikincil); }
+  .ozel-alan { display: flex; align-items: center; gap: 10px; padding: 4px 4px 8px; font-size: 14px; color: var(--ikincil); }
+  .ozel-alan[hidden] { display: none; }
+  .ozel-alan input { width: 90px; min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--kenar); background: var(--kutu); color: var(--yazi); font: inherit; font-size: 16px; }
+  button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  .baslik { margin: 0 0 6px; font-size: clamp(13px, 0.3vw + 11px, 15px); font-weight: 600; color: var(--soluk); }
+  .not { margin: 0 0 12px; font-size: 12px; color: var(--soluk); }
+  .ucuslar { display: flex; flex-direction: column; gap: 8px; }
+  .ucus { min-height: 56px; border-radius: 12px; border: 1px solid var(--kenar); background: var(--kutu); color: var(--yazi); padding: 10px 16px; display: flex; align-items: center; gap: 12px; text-align: left; font: inherit; cursor: pointer; }
+  .ucus[aria-pressed="true"] { border-color: var(--vurgu); background: #1A2958; }
+  .ucus .kod { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(15px, 0.4vw + 13px, 18px); width: 3.4em; flex-shrink: 0; }
+  .ucus .yer { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .ucus .yer b { font-size: clamp(14px, 0.4vw + 12px, 17px); font-weight: 600; }
+  .ucus .yer span { font-size: clamp(12px, 0.3vw + 10px, 14px); color: var(--ikincil); }
+  .ucus .sure { font-size: clamp(14px, 0.4vw + 12px, 17px); font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .alt { position: sticky; bottom: 0; margin-top: auto; padding: 12px 0 4px; background: var(--ekran); }
+  .basla:disabled { opacity: .5; cursor: default; }
+  /* Telefonda .sol kutusu yok sayılır, buton listenin altında kalır */
+  .sol { display: contents; }
+  .alt { order: 1; }
+  /* Geniş ekranda yatay düzen: solda başlık ve buton, sağda uçuş kartları */
+  @media (min-width: 900px) {
+    .ekran {
+      width: min(100%, 1680px);
+      display: grid;
+      grid-template-columns: minmax(300px, 0.75fr) 1.6fr;
+      align-items: start;
+      column-gap: clamp(32px, 4vw, 80px);
+      padding-top: 0; padding-bottom: 0;
+    }
+    .sol {
+      display: flex; flex-direction: column; gap: clamp(20px, 2.2vw, 32px);
+      position: sticky; top: 0;
+      height: 100vh; height: 100dvh;
+      padding: clamp(24px, 3vw, 48px) 0;
+    }
+    .alt { position: static; padding: 0; }
+    section { padding: clamp(24px, 3vw, 48px) 0; }
+    .ucuslar { display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(240px, 12vw + 140px, 320px), 1fr)); gap: clamp(8px, 0.8vw, 14px); }
+    .ozel-alan { grid-column: 1 / -1; }
+  }
+  .basla { width: 100%; min-height: clamp(54px, 1vw + 48px, 64px); border-radius: 14px; border: 0; background: var(--vurgu); color: var(--vurgu-yazi); font: inherit; font-size: clamp(16px, 0.4vw + 14px, 19px); font-weight: 700; cursor: pointer; }
+
+  /* Biniş kartı: Başla'ya basınca kart gelir, koçanı kesilip ayrılır, kart yukarı uçar */
+  .bilet-perde { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; gap: clamp(18px, 2.4vw, 32px); align-items: center; justify-content: center; padding: 20px; background: rgba(6, 12, 30, 0); pointer-events: none; transition: background-color .35s; }
+  .bilet-perde[hidden] { display: none; }
+  .bilet-perde.acik { background: rgba(6, 12, 30, .94); pointer-events: auto; }
+  .bilet { position: relative; display: flex; width: min(100%, clamp(320px, 30vw + 260px, 620px)); color: #0B1530; opacity: 0; transform: translateY(40px) scale(.96); transition: transform .45s cubic-bezier(.2, .8, .2, 1), opacity .3s; }
+  .bilet-perde.acik .bilet { opacity: 1; transform: none; }
+  .bilet-ana, .bilet-kocan { background: #F4F6FB; padding: clamp(16px, 2vw, 26px); transition: transform .6s cubic-bezier(.4, 0, .2, 1), opacity .6s; }
+  .bilet-ana { flex: 1; min-width: 0; border-radius: 16px 0 0 16px; display: flex; flex-direction: column; gap: clamp(10px, 1.4vw, 18px); }
+  .bilet-kocan { position: relative; width: 31%; flex-shrink: 0; border-radius: 0 16px 16px 0; border-left: 2px dashed #B9C6DF; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; transform-origin: left top; }
+  /* Kesik çizginin üstündeki ve altındaki yarım daire oyuklar */
+  .bilet-kocan::before, .bilet-kocan::after { content: ''; position: absolute; left: -11px; width: 20px; height: 20px; border-radius: 50%; background: #0B1530; }
+  .bilet-kocan::before { top: -10px; }
+  .bilet-kocan::after { bottom: -10px; }
+  .bilet small { display: block; font-size: clamp(10px, 0.3vw + 8px, 12px); letter-spacing: 1.2px; text-transform: uppercase; color: #4A5878; }
+  .bilet-ust { display: flex; justify-content: space-between; align-items: center; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(13px, 0.4vw + 11px, 16px); }
+  .bilet-ust span { color: #C98A1E; }
+  .bilet-rota { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .bilet-rota div:last-child { text-align: right; }
+  .bilet-kod { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: clamp(30px, 2vw + 22px, 48px); line-height: 1; }
+  .bilet-sehir { font-size: clamp(12px, 0.3vw + 10px, 14px); color: #3A4766; }
+  .bilet-ucak { flex: 1; height: 0; border-top: 2px dotted #B9C6DF; position: relative; }
+  .bilet-ucak svg { position: absolute; left: 50%; top: -12px; margin-left: -11px; }
+  .bilet-alt { display: flex; justify-content: space-between; gap: 10px; }
+  .bilet-alt b, .bilet-kocan b { font-size: clamp(14px, 0.4vw + 12px, 18px); font-variant-numeric: tabular-nums; }
+  .bilet-kocan .bilet-kod { font-size: clamp(24px, 1.4vw + 18px, 36px); }
+  /* Kesme çizgisi: kesik çizgi boyunca yukarıdan aşağı ilerleyen sarı çizgi */
+  .bilet-kesik { position: absolute; top: 0; bottom: 0; left: 69%; width: 3px; margin-left: -2px; background: #F5B547; transform: scaleY(0); transform-origin: top; transition: transform .4s ease-in; z-index: 1; }
+  .bilet-perde.kes .bilet-kesik { transform: scaleY(1); }
+  .bilet-perde.ayir .bilet-kesik { opacity: 0; transition: opacity .2s; }
+  .bilet-perde.ayir .bilet-kocan { transform: translate(24px, 70px) rotate(16deg); opacity: 0; }
+  .bilet-perde.ayir .bilet-ana { transform: rotate(-1.5deg); }
+  .bilet-hazir { width: min(100%, 360px); min-height: clamp(54px, 1vw + 48px, 64px); border-radius: 14px; border: 0; background: var(--vurgu); color: var(--vurgu-yazi); font: inherit; font-size: clamp(16px, 0.4vw + 14px, 19px); font-weight: 700; cursor: pointer; opacity: 0; transform: translateY(12px); transition: opacity .3s .35s, transform .3s .35s; }
+  .bilet-perde.acik .bilet-hazir { opacity: 1; transform: none; }
+  .bilet-perde.kes .bilet-hazir { opacity: 0; transition-delay: 0s; pointer-events: none; }
+  .bilet-bilgi, .bilet-vazgec { opacity: 0; transition: opacity .3s .2s; }
+  .bilet-perde.acik .bilet-bilgi, .bilet-perde.acik .bilet-vazgec { opacity: 1; }
+  .bilet-perde.kes .bilet-bilgi, .bilet-perde.kes .bilet-vazgec { opacity: 0; transition-delay: 0s; pointer-events: none; }
+  .bilet-bilgi { text-align: center; color: #E8EDF7; }
+  .bilet-bilgi small { display: block; font-size: clamp(11px, 0.3vw + 9px, 13px); letter-spacing: 1.5px; text-transform: uppercase; color: #9FB0D0; }
+  .bilet-bilgi h2 { margin: 6px 0 4px; font-family: 'Space Grotesk', sans-serif; font-size: clamp(22px, 1.4vw + 16px, 34px); line-height: 1.2; }
+  .bilet-bilgi p { margin: 0; font-size: clamp(13px, 0.4vw + 11px, 16px); color: #B9C6DF; }
+  .bilet-vazgec { margin-top: calc(-1 * clamp(8px, 1.2vw, 16px)); min-height: 44px; padding: 0 18px; border: 0; background: none; color: #B9C6DF; font: inherit; font-size: clamp(14px, 0.4vw + 12px, 16px); text-decoration: underline; cursor: pointer; }
+  .bilet-perde.ucur .bilet-ana { transform: translateY(-120vh) rotate(-4deg); transition-duration: .55s; transition-timing-function: cubic-bezier(.5, 0, .9, .4); }
+</style>
+</head>
+<body>
+<main class="ekran">
+  <div class="sol">
+  <div class="marka">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#F5B547" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 16l20-6-20-6 4 6-4 6z"></path><path d="M6 10h8"></path></svg>
+    Çalışma Uçuşu
+  </div>
+
+  <div>
+    <p class="ust-yazi">Kalkışa hazır mısın?</p>
+    <h1>Bugünkü çalışma uçuşunu planla</h1>
+    <p class="aciklama">Bir uçuş seç, kalk. İlerlemen bir uçuş olarak ekranda akar.</p>
+  </div>
+
+  <div class="alt"><button class="basla" id="basla" type="button" disabled>Bir uçuş seç</button></div>
+  </div>
+
+  <section aria-labelledby="ucuslar-baslik">
+    <h2 id="ucuslar-baslik" class="baslik">Uçuşlar</h2>
+    <p class="not">Odak süren, seçtiğin uçuşun gerçek süresi kadar olur. ~ işaretli süreler yaklaşıktır. Kalkışı yazmayan uçuşlar İstanbul'dan (IST) kalkar.</p>
+    <div class="ucuslar" id="ucuslar" role="group" aria-label="Uçuşlar">
+      <button class="ucus" id="ozel" type="button" aria-pressed="false">
+        <span class="kod">AYT</span>
+        <span class="yer"><b>Özel süre: İstanbul → Antalya</b><span>Süreyi sen belirle</span></span>
+        <span class="sure" id="ozel-sure-yazi">5–180 dk</span>
+      </button>
+      <label class="ozel-alan" id="ozel-alan" hidden>
+        Süre
+        <input id="ozel-dk" type="number" min="5" max="180" step="1" value="45" inputmode="numeric">
+        dakika
+      </label>
+    </div>
+  </section>
+</main>
+
+<div class="bilet-perde" id="bilet-perde" hidden aria-hidden="true">
+  <div class="bilet-bilgi">
+    <small id="b-bilgi-kodlar">IST → AYT</small>
+    <h2 id="b-bilgi-rota">İstanbul → Antalya</h2>
+    <p id="b-bilgi-ayrinti">Türkiye · 1 sa 20 dk · 480 km</p>
+  </div>
+  <div class="bilet">
+    <div class="bilet-ana">
+      <div class="bilet-ust">Çalışma Uçuşu <span>Biniş kartı</span></div>
+      <div class="bilet-rota">
+        <div><div class="bilet-kod" id="b-kalkis-kod">IST</div><div class="bilet-sehir" id="b-kalkis-sehir">İstanbul</div></div>
+        <div class="bilet-ucak"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="#C98A1E" d="M21 12l-8-2V5.5a1.5 1.5 0 0 0-3 0V10l-7 2v2l7-1v4l-2 1.5V20l3.5-1 3.5 1v-1.5L13 17v-4l8 1z" transform="rotate(90 12 12)"/></svg></div>
+        <div><div class="bilet-kod" id="b-varis-kod">AYT</div><div class="bilet-sehir" id="b-varis-sehir">Antalya</div></div>
+      </div>
+      <div class="bilet-alt">
+        <div><small>Kalkış</small><b id="b-kalkis-saat">--:--</b></div>
+        <div><small>Süre</small><b id="b-sure">--</b></div>
+        <div><small>Varış</small><b id="b-varis-saat">--:--</b></div>
+      </div>
+    </div>
+    <div class="bilet-kesik"></div>
+    <div class="bilet-kocan">
+      <div><small>Varış</small><div class="bilet-kod" id="b-kocan-kod">AYT</div></div>
+      <div><small>Odak süresi</small><b id="b-kocan-sure">--</b></div>
+    </div>
+  </div>
+  <button class="bilet-hazir" id="bilet-hazir" type="button">Kalkış!</button>
+  <button class="bilet-vazgec" id="bilet-vazgec" type="button">Vazgeç</button>
+</div>
+
+<script src="rotalar.js"></script>
+<script src="anons.js"></script>
+<script>
+  const sureYaz = (dk) => (dk >= 60 ? Math.floor(dk / 60) + ' sa ' : '') + String(dk % 60).padStart(2, '0') + ' dk';
+  const liste = document.getElementById('ucuslar');
+  const basla = document.getElementById('basla');
+  let secilen = null;
+
+  // Özel süre: İstanbul'dan Antalya'ya, süreyi kullanıcı seçer (5–180 dk)
+  const ozelDugme = document.getElementById('ozel');
+  const ozelAlan = document.getElementById('ozel-alan');
+  const ozelDk = document.getElementById('ozel-dk');
+  const ozelDakika = () => {
+    const dk = Math.round(Number(ozelDk.value));
+    return Number.isFinite(dk) && dk > 0 ? Math.min(180, Math.max(5, dk)) : 45;
+  };
+  const ozelYazisi = () => {
+    if (secilen && secilen.ozel) basla.textContent = 'Antalya uçuşuna başla · ' + sureYaz(ozelDakika());
+  };
+  ozelDugme.addEventListener('click', () => {
+    liste.querySelectorAll('.ucus').forEach((x) => x.setAttribute('aria-pressed', String(x === ozelDugme)));
+    secilen = { ozel: true };
+    ozelAlan.hidden = false;
+    basla.disabled = false;
+    ozelYazisi();
+    ozelDk.focus();
+  });
+  ozelDk.addEventListener('input', ozelYazisi);
+  ozelDk.addEventListener('change', () => { ozelDk.value = ozelDakika(); ozelYazisi(); });
+
+  // Uçuş listesini veriden oluştur (en kısa süreden en uzuna)
+  ROTALAR.filter((r) => r.dk > 15).forEach((r) => {
+    const d = document.createElement('button');
+    d.type = 'button'; d.className = 'ucus'; d.setAttribute('aria-pressed', 'false');
+    const kod = document.createElement('span'); kod.className = 'kod'; kod.textContent = r.kod;
+    const yer = document.createElement('span'); yer.className = 'yer';
+    const istanbuldan = r.kalkis.kod === KALKIS.kod;
+    const sehir = document.createElement('b'); sehir.textContent = istanbuldan ? r.sehir : r.kalkis.sehir + ' → ' + r.sehir;
+    const ulke = document.createElement('span'); ulke.textContent = istanbuldan ? r.ulke : r.ulke + ' · ' + r.kalkis.kod + ' kalkışlı';
+    yer.append(sehir, ulke);
+    const sure = document.createElement('span'); sure.className = 'sure';
+    sure.textContent = (r.gercek ? '' : '~') + sureYaz(r.dk);
+    d.append(kod, yer, sure);
+    d.addEventListener('click', () => {
+      liste.querySelectorAll('.ucus').forEach((x) => x.setAttribute('aria-pressed', String(x === d)));
+      secilen = r;
+      ozelAlan.hidden = true;
+      basla.disabled = false;
+      basla.textContent = r.sehir + ' uçuşuna başla · ' + (r.gercek ? '' : '~') + sureYaz(r.dk);
+    });
+    liste.append(d);
+  });
+
+  // Biniş kartını göster, koçanı kes, sonra uçuş ekranına geç
+  const iki = (n) => String(n).padStart(2, '0');
+  const saatYaz = (t) => { const d = new Date(t); return iki(d.getHours()) + ':' + iki(d.getMinutes()); };
+  function biletiKes(kalkis, varis, dk, adres) {
+    const perde = document.getElementById('bilet-perde');
+    const yaz = (id, metin) => { document.getElementById(id).textContent = metin; };
+    const simdi = Date.now();
+    yaz('b-kalkis-kod', kalkis.kod); yaz('b-kalkis-sehir', kalkis.sehir);
+    yaz('b-varis-kod', varis.kod); yaz('b-varis-sehir', varis.sehir);
+    yaz('b-kalkis-saat', saatYaz(simdi)); yaz('b-varis-saat', saatYaz(simdi + dk * 60000));
+    // Biletin üstündeki uçuş bilgileri: rota, ülke, süre ve mesafe (büyük daire, km)
+    const r = (d) => d * Math.PI / 180;
+    const h = Math.sin(r(varis.enlem - kalkis.enlem) / 2) ** 2 + Math.cos(r(kalkis.enlem)) * Math.cos(r(varis.enlem)) * Math.sin(r(varis.boylam - kalkis.boylam) / 2) ** 2;
+    const km = Math.round(2 * 6371 * Math.asin(Math.sqrt(h)));
+    yaz('b-bilgi-kodlar', kalkis.kod + ' → ' + varis.kod);
+    yaz('b-bilgi-rota', kalkis.sehir + ' → ' + varis.sehir);
+    yaz('b-bilgi-ayrinti', varis.ulke + ' · ' + sureYaz(dk) + ' · ' + km.toLocaleString('tr-TR') + ' km');
+    yaz('b-sure', sureYaz(dk)); yaz('b-kocan-kod', varis.kod); yaz('b-kocan-sure', sureYaz(dk));
+    basla.disabled = true;
+    perde.hidden = false;
+    perde.offsetWidth; // geçişin başlaması için önce görünür hale getir
+    perde.classList.add('acik');
+    // Bilet görünür; "Uçuşa hazır mısın?" düğmesine basılınca koçan kesilir
+    const hazir = document.getElementById('bilet-hazir');
+    hazir.disabled = false;
+    hazir.onclick = () => {
+      hazir.disabled = true;
+      dinDun(); // kalkış anonsu
+      perde.classList.add('kes');
+      setTimeout(() => perde.classList.add('ayir'), 450);
+      setTimeout(() => perde.classList.add('ucur'), 1100);
+      setTimeout(() => { location.href = adres; }, 1650);
+    };
+    // Vazgeç: bilet kapanır, liste ve seçim olduğu gibi kalır
+    document.getElementById('bilet-vazgec').onclick = biletiKapat;
+  }
+  function biletiKapat() {
+    const perde = document.getElementById('bilet-perde');
+    perde.className = 'bilet-perde'; perde.hidden = true;
+    basla.disabled = !secilen;
+  }
+  // Geri tuşuyla sayfaya dönülünce kart kapalı ve buton açık olsun
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) biletiKapat();
+  });
+
+  basla.addEventListener('click', () => {
+    if (!secilen) return;
+    const adres = new URL('ucus-harita.html', location.href);
+    let kalkis, varis, dk;
+    if (secilen.ozel) {
+      kalkis = KALKIS; varis = ROTALAR.find((r) => r.kod === 'AYT' && r.kalkis.kod === KALKIS.kod); dk = ozelDakika();
+      adres.searchParams.set('hedef', 'AYT');
+      adres.searchParams.set('kalkis', KALKIS.kod);
+      adres.searchParams.set('sure', dk);
+    } else {
+      kalkis = secilen.kalkis; varis = secilen; dk = secilen.dk;
+      adres.searchParams.set('hedef', secilen.kod);
+      adres.searchParams.set('kalkis', secilen.kalkis.kod);
+    }
+    biletiKes(kalkis, varis, dk, adres.href);
+  });
+</script>
+</body>
+</html>
