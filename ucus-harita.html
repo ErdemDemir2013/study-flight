@@ -175,8 +175,8 @@
   }
 
   const btnDuraklat = $('btn-duraklat');
-  function baslat() { sonTik = performance.now(); btnDuraklat.textContent = 'Duraklat'; $('durum').textContent = 'Odak uçuşunda'; }
-  function duraklat() { tik(); sonTik = null; btnDuraklat.textContent = 'Devam et'; $('durum').textContent = 'Duraklatıldı'; }
+  function baslat() { sonTik = performance.now(); btnDuraklat.textContent = 'Duraklat'; $('durum').textContent = 'Odak uçuşunda'; sesiSeviyele(true); }
+  function duraklat() { tik(); sonTik = null; btnDuraklat.textContent = 'Devam et'; $('durum').textContent = 'Duraklatıldı'; sesiSeviyele(false); }
 
   function ucusuBitir() {
     sonTik = null;
@@ -256,6 +256,11 @@
     sesBaglam.resume();
     sesKazanc.gain.setTargetAtTime(0.6, sesBaglam.currentTime, 0.4);
     btnSes.setAttribute('aria-pressed', 'true');
+  }
+  // Ses seçiliyse: duraklatınca susar, devam edince geri gelir (Ses düğmesinin seçimi değişmez)
+  function sesiSeviyele(acik) {
+    if (!sesKazanc || btnSes.getAttribute('aria-pressed') !== 'true') return;
+    sesKazanc.gain.setTargetAtTime(acik ? 0.6 : 0, sesBaglam.currentTime, acik ? 0.4 : 0.2);
   }
   function sesiKapat() {
     if (sesKazanc) sesKazanc.gain.setTargetAtTime(0, sesBaglam.currentTime, 0.2);
