@@ -203,8 +203,8 @@
 
   const btnDuraklat = $('btn-duraklat');
   // Başlarken, devam ederken, duraklatırken ve bitince "din-dun" anonsu çalar (anons.js)
-  function baslat(sessiz) { sonTik = performance.now(); btnDuraklat.textContent = 'Duraklat'; $('durum').textContent = 'Odak uçuşunda'; if (!sessiz) dinDun(); }
-  function duraklat() { tik(); sonTik = null; btnDuraklat.textContent = 'Devam et'; $('durum').textContent = 'Duraklatıldı'; dinDun(); }
+  function baslat(sessiz) { sonTik = performance.now(); btnDuraklat.textContent = 'Duraklat'; $('durum').textContent = 'Odak uçuşunda'; if (!sessiz) { dinDun(); motoruGuncelle(); } }
+  function duraklat() { tik(); sonTik = null; btnDuraklat.textContent = 'Devam et'; $('durum').textContent = 'Duraklatıldı'; dinDun(); motoruGuncelle(); }
 
   function ucusuBitir() {
     sonTik = null;
@@ -214,7 +214,7 @@
     $('sayac-etiket').textContent = tamam ? 'Uçuş tamamlandı' : 'Uçuş bitirildi';
     btnDuraklat.textContent = 'Yeniden başla';
     $('btn-bitir').disabled = true;
-    sesiKapat();
+    motoruGuncelle();
     dinDun();
     ekraniGuncelle();
     if (tamam) basariliGoster();
@@ -276,7 +276,15 @@
   const btnSes = $('btn-ses');
   const SesBaglami = window.AudioContext || window.webkitAudioContext;
   if (!SesBaglami) btnSes.hidden = true; // ses desteklenmiyorsa düğme gizlenir
-  function sesiAc() {
+  // motorIstek: kullanıcının Ses düğmesiyle verdiği tercih. Uğultu yalnızca bu açıkken
+  // ve uçuş akarken duyulur; duraklatınca / bitince susar, devam edince geri gelir.
+  let motorIstek = false;
+  const ucusAkiyor = () => sonTik !== null && !bitti;
+  function motoruGuncelle() {
+    if (motorIstek && ucusAkiyor()) motoruCal();
+    else motoruSustur();
+  }
+  function motoruCal() {
     if (!sesBaglam) {
       sesBaglam = new SesBaglami();
       const uzunluk = sesBaglam.sampleRate * 4;
@@ -298,13 +306,15 @@
     }
     sesBaglam.resume();
     sesKazanc.gain.setTargetAtTime(0.6, sesBaglam.currentTime, 0.4);
-    btnSes.setAttribute('aria-pressed', 'true');
   }
-  function sesiKapat() {
+  function motoruSustur() {
     if (sesKazanc) sesKazanc.gain.setTargetAtTime(0, sesBaglam.currentTime, 0.2);
-    btnSes.setAttribute('aria-pressed', 'false');
   }
-  btnSes.addEventListener('click', () => btnSes.getAttribute('aria-pressed') === 'true' ? sesiKapat() : sesiAc());
+  btnSes.addEventListener('click', () => {
+    motorIstek = !motorIstek;
+    btnSes.setAttribute('aria-pressed', String(motorIstek));
+    motoruGuncelle();
+  });
 
   // ---------- Harita göster / gizle ----------
   const btnHarita = $('btn-harita');
