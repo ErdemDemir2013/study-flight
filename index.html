@@ -179,6 +179,7 @@
 </div>
 
 <script src="rotalar.js"></script>
+<script src="anons.js"></script>
 <script>
   const sureYaz = (dk) => (dk >= 60 ? Math.floor(dk / 60) + ' sa ' : '') + String(dk % 60).padStart(2, '0') + ' dk';
   const liste = document.getElementById('ucuslar');
@@ -257,6 +258,7 @@
     hazir.disabled = false;
     hazir.onclick = () => {
       hazir.disabled = true;
+      dinDun(); // kalkış anonsu
       perde.classList.add('kes');
       setTimeout(() => perde.classList.add('ayir'), 450);
       setTimeout(() => perde.classList.add('ucur'), 1100);

@@ -8,6 +8,7 @@
 <link href="https://cesium.com/downloads/cesiumjs/releases/1.148/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
 <script src="https://cesium.com/downloads/cesiumjs/releases/1.148/Build/Cesium/Cesium.js"></script>
 <script src="rotalar.js"></script>
+<script src="anons.js"></script>
 <style>
   /* Renkler: koyu tema varsayılan, "Koyu" düğmesi açık temaya geçirir */
   :root {
@@ -201,8 +202,9 @@
   }
 
   const btnDuraklat = $('btn-duraklat');
-  function baslat() { sonTik = performance.now(); btnDuraklat.textContent = 'Duraklat'; $('durum').textContent = 'Odak uçuşunda'; }
-  function duraklat() { tik(); sonTik = null; btnDuraklat.textContent = 'Devam et'; $('durum').textContent = 'Duraklatıldı'; }
+  // Başlarken, devam ederken, duraklatırken ve bitince "din-dun" anonsu çalar (anons.js)
+  function baslat(sessiz) { sonTik = performance.now(); btnDuraklat.textContent = 'Duraklat'; $('durum').textContent = 'Odak uçuşunda'; if (!sessiz) dinDun(); }
+  function duraklat() { tik(); sonTik = null; btnDuraklat.textContent = 'Devam et'; $('durum').textContent = 'Duraklatıldı'; dinDun(); }
 
   function ucusuBitir() {
     sonTik = null;
@@ -213,6 +215,7 @@
     btnDuraklat.textContent = 'Yeniden başla';
     $('btn-bitir').disabled = true;
     sesiKapat();
+    dinDun();
     ekraniGuncelle();
     if (tamam) basariliGoster();
   }
@@ -451,7 +454,8 @@
   }
 
   // ---------- Başlat ----------
-  baslat();
+  // Kalkış anonsu ana sayfada "Uçuşa hazır mısın?" düğmesine basılınca çalınır; burada sessiz başlar
+  baslat(true);
   ekraniGuncelle();
   setInterval(tik, 250);
 </script>
