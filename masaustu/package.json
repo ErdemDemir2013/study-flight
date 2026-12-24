@@ -1,0 +1,39 @@
+{
+  "name": "calisma-ucusu",
+  "productName": "Çalışma Uçuşu",
+  "version": "1.0.0",
+  "description": "Odaklanma süresini bir uçuşa dönüştüren çalışma zamanlayıcısı",
+  "author": "Çalışma Uçuşu",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "web": "node scripts/web-kopyala.js",
+    "ikon": "node scripts/ikon-uret.js",
+    "baslat": "npm run web && electron .",
+    "windows": "npm run web && npm run ikon && electron-builder --win portable --x64",
+    "mac": "npm run web && npm run ikon && node scripts/mac-paketle.js",
+    "hepsi": "npm run windows && npm run mac"
+  },
+  "build": {
+    "appId": "com.calismaucusu.app",
+    "productName": "Çalışma Uçuşu",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "web/**/*", "package.json"],
+    "asar": true,
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [{ "target": "portable", "arch": ["x64"] }]
+    },
+    "portable": {
+      "artifactName": "Calisma-Ucusu-1.0-Windows.exe"
+    }
+  },
+  "devDependencies": {
+    "@electron/get": "^5.1.1",
+    "@resvg/resvg-js": "^2.6.2",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "yauzl": "^3.4.0",
+    "yazl": "^3.3.1"
+  }
+}

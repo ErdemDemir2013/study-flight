@@ -1,0 +1,6 @@
+node_modules/
+dist/
+web/
+build/icon.png
+build/icon.ico
+build/icon.icns
