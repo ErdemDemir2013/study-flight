@@ -11,9 +11,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <link href="https://cesium.com/downloads/cesiumjs/releases/1.148/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
 <script src="https://cesium.com/downloads/cesiumjs/releases/1.148/Build/Cesium/Cesium.js"></script>
-<script src="harita-ayar.js?v=20261225-3"></script>
-<script src="rotalar.js?v=20261225-3"></script>
-<script src="anons.js?v=20261225-3"></script>
+<script src="harita-ayar.js?v=20261225-4"></script>
+<script src="rotalar.js?v=20261225-4"></script>
+<script src="anons.js?v=20261225-4"></script>
 <style>
   /* Renkler: koyu tema varsayılan, "Koyu" düğmesi açık temaya geçirir */
   :root {
@@ -361,9 +361,11 @@
 
   // ---------- Koyu / açık tema ----------
   const btnTema = $('btn-tema');
+  let haritaTemasi = () => {}; // harita kurulunca temaya uyan gerçek işlevle değişir
   btnTema.addEventListener('click', () => {
     const acik = document.body.classList.toggle('acik');
     btnTema.setAttribute('aria-pressed', String(!acik));
+    haritaTemasi();
   });
 
   // ---------- Harita ----------
@@ -377,13 +379,18 @@
     kutu.append(p);
   }
   function haritayiKur() {
+    const koyuMu = () => !document.body.classList.contains('acik');
+    const katmanOlustur = (id) => Cesium.ImageryLayer.fromProviderAsync(Cesium.IonImageryProvider.fromAssetId(id));
+    const yolHaritasi = katmanOlustur(HARITA_VARLIK_ID);
     const viewer = new Cesium.Viewer('harita', {
       sceneMode: Cesium.SceneMode.SCENE2D,
-      baseLayer: Cesium.ImageryLayer.fromProviderAsync(Cesium.IonImageryProvider.fromAssetId(HARITA_VARLIK_ID)),
+      baseLayer: yolHaritasi,
       animation: false, timeline: false, baseLayerPicker: false, geocoder: false,
       homeButton: false, sceneModePicker: false, navigationHelpButton: false,
       fullscreenButton: false, infoBox: false, selectionIndicator: false
     });
+
+    viewer.scene.globe.baseColor = Cesium.Color.fromCssColorString(HARITA_ZEMINI);
 
     const baslangic = Cesium.Cartographic.fromDegrees(ROTA_KALKIS.boylam, ROTA_KALKIS.enlem);
     const bitis = Cesium.Cartographic.fromDegrees(VARIS.boylam, VARIS.enlem);
@@ -405,13 +412,12 @@
       material: Cesium.Color.fromCssColorString('#F5B547')
     }});
 
-    [ROTA_KALKIS, VARIS].forEach((h) => viewer.entities.add({
+    const etiketler = [ROTA_KALKIS, VARIS].map((h) => viewer.entities.add({
       position: Cesium.Cartesian3.fromDegrees(h.boylam, h.enlem),
       point: { pixelSize: 10, color: Cesium.Color.fromCssColorString('#F5B547'), outlineColor: Cesium.Color.WHITE, outlineWidth: 2 },
-      label: { text: h.kod, font: '600 13px Inter, sans-serif', fillColor: Cesium.Color.fromCssColorString('#0B1530'),
-               outlineColor: Cesium.Color.WHITE, outlineWidth: 3, style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+      label: { text: h.kod, font: '600 13px Inter, sans-serif', outlineWidth: 3, style: Cesium.LabelStyle.FILL_AND_OUTLINE,
                pixelOffset: new Cesium.Cartesian2(0, 18) }
-    }));
+    }).label);
 
     // Uçak simgesi: iz bırakmadan sarı çizginin üstünde ilerler, burnu kavis boyunca o anki yöne döner
     const yonAl = (t) => {
@@ -424,16 +430,25 @@
       billboard: { image: 'data:image/svg+xml,' + encodeURIComponent(ucakSvg), rotation: new Cesium.CallbackProperty(() => -yonAl(ilerleme()), false), alignedAxis: Cesium.Cartesian3.ZERO }
     });
 
-    // Uydu görünümü: alttaki harita katmanı yol haritası ile uydu arasında değişir
+    // Uydu görünümü: yol haritası ile uydu katmanından biri gösterilir. Yol haritası silinip yeniden eklenmez;
+    // öyle yapılınca Cesium yarı saydam katmanı iki kez çiziyor ve koyu haritanın rengi bozuluyor
+    let uyduKatmani;
     const btnUydu = $('btn-uydu');
     btnUydu.hidden = false;
     btnUydu.addEventListener('click', () => {
       const uydu = btnUydu.getAttribute('aria-pressed') !== 'true';
       btnUydu.setAttribute('aria-pressed', String(uydu));
-      viewer.imageryLayers.removeAll();
-      viewer.imageryLayers.add(Cesium.ImageryLayer.fromProviderAsync(
-        Cesium.IonImageryProvider.fromAssetId(uydu ? UYDU_VARLIK_ID : HARITA_VARLIK_ID)));
+      if (!uyduKatmani) viewer.imageryLayers.add(uyduKatmani = katmanOlustur(UYDU_VARLIK_ID));
+      uyduKatmani.show = uydu;
+      yolHaritasi.show = !uydu;
     });
+    // "Koyu" düğmesi yol haritasını ve kod etiketlerini de koyu / açık yapar
+    haritaTemasi = () => {
+      haritaKoyuYap(yolHaritasi, koyuMu()); // uydu görüntüsü kendi renkleriyle kalır
+      const lacivert = Cesium.Color.fromCssColorString('#0B1530'), beyaz = Cesium.Color.WHITE;
+      etiketler.forEach((e) => { e.fillColor = koyuMu() ? beyaz : lacivert; e.outlineColor = koyuMu() ? lacivert : beyaz; });
+    };
+    haritaTemasi();
 
     // Rotayı haritaya sığdır. Pencere boyutu değişince harita kısa bir geçişle yeniden ortalanır.
     // Kenar payı rotanın uzunluğuna göre büyür

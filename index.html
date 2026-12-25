@@ -204,12 +204,12 @@
 </div>
 
 <!-- ?v=...: dosyalar değişince bu sayıyı (ucus-harita.html'de de) artır; yoksa tarayıcı önbellekteki eski dosyayı kullanabilir -->
-<script src="rotalar.js?v=20261225-3"></script>
-<script src="harita-ayar.js?v=20261225-3"></script>
-<script src="anons.js?v=20261225-3"></script>
+<script src="rotalar.js?v=20261225-4"></script>
+<script src="harita-ayar.js?v=20261225-4"></script>
+<script src="anons.js?v=20261225-4"></script>
 <script>
   const sureYaz = (dk) => (dk >= 60 ? Math.floor(dk / 60) + ' sa ' : '') + String(dk % 60).padStart(2, '0') + ' dk';
-  const SURUM = '20261225-3'; // yukarıdaki ?v= ile aynı
+  const SURUM = '20261225-4'; // yukarıdaki ?v= ile aynı
   const $ = (id) => document.getElementById(id);
   const liste = $('ucuslar');
   const basla = $('basla');
@@ -308,11 +308,13 @@
       fullscreenButton: false, infoBox: false, selectionIndicator: false
     });
     viewer.screenSpaceEventHandler.removeInputAction(Cesium.ScreenSpaceEventType.LEFT_DOUBLE_CLICK);
+    viewer.scene.globe.baseColor = Cesium.Color.fromCssColorString(HARITA_ZEMINI);
     // Uçuş ekranıyla aynı harita. Bağlantı hatasında bekleme süresi dolana kadar yeniden dener
     let katman;
     (function katmanEkle() {
       if (katman) viewer.imageryLayers.remove(katman);
       katman = Cesium.ImageryLayer.fromProviderAsync(Cesium.IonImageryProvider.fromAssetId(HARITA_VARLIK_ID));
+      haritaKoyuYap(katman, true);
       katman.errorEvent.addEventListener(() => { if (!katman.ready && !sureDoldu()) setTimeout(katmanEkle, 2000); });
       viewer.imageryLayers.add(katman, 0);
     })();
@@ -329,7 +331,7 @@
       alanlar.set(h.kod, {
         h, position,
         nokta: noktalar.add({ position }),
-        etiket: etiketler.add({ position, text: h.kod, font: '600 13px Inter, sans-serif', fillColor: KOYU, outlineColor: Cesium.Color.WHITE, outlineWidth: 4,
+        etiket: etiketler.add({ position, text: h.kod, font: '600 13px Inter, sans-serif', fillColor: Cesium.Color.WHITE, outlineColor: KOYU, outlineWidth: 4,
           style: Cesium.LabelStyle.FILL_AND_OUTLINE, horizontalOrigin: Cesium.HorizontalOrigin.CENTER, pixelOffset: new Cesium.Cartesian2(0, 20) })
       });
     });
