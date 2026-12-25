@@ -200,12 +200,12 @@
 </div>
 
 <!-- ?v=...: dosyalar değişince bu sayıyı (ucus-harita.html'de de) artır; yoksa tarayıcı önbellekteki eski dosyayı kullanabilir -->
-<script src="rotalar.js?v=20261225-2"></script>
-<script src="harita-ayar.js?v=20261225-2"></script>
-<script src="anons.js?v=20261225-2"></script>
+<script src="rotalar.js?v=20261225-3"></script>
+<script src="harita-ayar.js?v=20261225-3"></script>
+<script src="anons.js?v=20261225-3"></script>
 <script>
   const sureYaz = (dk) => (dk >= 60 ? Math.floor(dk / 60) + ' sa ' : '') + String(dk % 60).padStart(2, '0') + ' dk';
-  const SURUM = '20261225-2'; // yukarıdaki ?v= ile aynı
+  const SURUM = '20261225-3'; // yukarıdaki ?v= ile aynı
   const $ = (id) => document.getElementById(id);
   const liste = $('ucuslar');
   const basla = $('basla');
@@ -362,7 +362,7 @@
         a.nokta.color = kalkisMi ? MAVI : acik ? SARI : GRI;
         a.nokta.outlineColor = kalkisMi || !acik ? Cesium.Color.WHITE : KOYU;
         a.nokta.outlineWidth = vurgulu ? 3 : acik ? 1.5 : 1;
-        a.nokta.pixelSize = vurgulu ? 16 : acik ? 11 : 8;
+        a.nokta.pixelSize = vurgulu ? 16 : acik ? 11 : 6;
         a.etiket.show = acik;
         // Kodlar yakınlaşınca görünür; seçili olanlar her zaman görünür
         a.etiket.distanceDisplayCondition = vurgulu ? undefined : new Cesium.DistanceDisplayCondition(0, 700000);
@@ -373,19 +373,15 @@
       sahne.requestRender();
     };
 
-    // İmlece en yakın havalimanı; seçilebilir olanlar gri olanlardan önce gelir
+    // İmlece en yakın havalimanı. Gri olanlar da sayılır: griye tıklayınca yanındaki sarı nokta seçilmez
     function enYakin(konum, sinir) {
-      const ara = (uygun) => {
-        let bulunan = null, enAz = sinir;
-        alanlar.forEach((a, kod) => {
-          if (!uygun(kod)) return;
-          const p = Cesium.SceneTransforms.worldToWindowCoordinates(sahne, a.position);
-          const u = p ? Math.hypot(p.x - konum.x, p.y - konum.y) : Infinity;
-          if (u < enAz) { enAz = u; bulunan = { h: a.h, p }; }
-        });
-        return bulunan;
-      };
-      return ara(secilebilir) || ara(() => true);
+      let bulunan = null, enAz = sinir;
+      alanlar.forEach((a) => {
+        const p = Cesium.SceneTransforms.worldToWindowCoordinates(sahne, a.position);
+        const u = p ? Math.hypot(p.x - konum.x, p.y - konum.y) : Infinity;
+        if (u < enAz) { enAz = u; bulunan = { h: a.h, p }; }
+      });
+      return bulunan;
     }
     function ipucuGoster(b) {
       ipucu.hidden = !b;
