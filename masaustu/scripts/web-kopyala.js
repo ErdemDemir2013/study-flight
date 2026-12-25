@@ -4,7 +4,7 @@ const path = require('path');
 
 const KAYNAK = path.join(__dirname, '..', '..');
 const HEDEF = path.join(__dirname, '..', 'web');
-const DOSYALAR = ['index.html', 'ucus-harita.html', 'rotalar.js', 'harita-ayar.js', 'anons.js'];
+const DOSYALAR = ['index.html', 'ucus-harita.html', 'favicon.ico', 'rotalar.js', 'harita-ayar.js', 'anons.js'];
 
 fs.rmSync(HEDEF, { recursive: true, force: true });
 fs.mkdirSync(HEDEF, { recursive: true });
