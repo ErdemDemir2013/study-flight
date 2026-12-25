@@ -40,6 +40,8 @@ Havalimanları arasındaki uçuşlar ve süreleri [airline-route-data](https://g
 | `ucus-harita.html` | Uçuş ekranı: harita, zamanlayıcı ve kontroller |
 | `rotalar.js` | Rota listesi (kalkış, varış, koordinat, süre) |
 | `harita-ayar.js` | Haritaların ortak ayarları (Cesium ion anahtarı) |
+| `harita-ciz.js` | Koyu haritayı çizen kod (renkler ve yazı biçimleri) |
+| `harita-veri.js`, `harita/` | Koyu haritanın verisi ve arazi dokusu ([Natural Earth](https://www.naturalearthdata.com/), kamu malı) |
 
 ## Yerelde çalıştırma
 

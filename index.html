@@ -204,12 +204,14 @@
 </div>
 
 <!-- ?v=...: dosyalar değişince bu sayıyı (ucus-harita.html'de de) artır; yoksa tarayıcı önbellekteki eski dosyayı kullanabilir -->
-<script src="rotalar.js?v=20261225-4"></script>
-<script src="harita-ayar.js?v=20261225-4"></script>
-<script src="anons.js?v=20261225-4"></script>
+<script src="rotalar.js?v=20261225-5"></script>
+<script src="harita-ayar.js?v=20261225-5"></script>
+<script src="harita-veri.js?v=20261225-5"></script>
+<script src="harita-ciz.js?v=20261225-5"></script>
+<script src="anons.js?v=20261225-5"></script>
 <script>
   const sureYaz = (dk) => (dk >= 60 ? Math.floor(dk / 60) + ' sa ' : '') + String(dk % 60).padStart(2, '0') + ' dk';
-  const SURUM = '20261225-4'; // yukarıdaki ?v= ile aynı
+  const SURUM = '20261225-5'; // yukarıdaki ?v= ile aynı
   const $ = (id) => document.getElementById(id);
   const liste = $('ucuslar');
   const basla = $('basla');
@@ -299,9 +301,9 @@
   }
 
   // ---------- Seçim haritası ----------
-  function haritayiKur(sureDoldu) {
+  function haritayiKur() {
     const viewer = new Cesium.Viewer('harita', {
-      sceneMode: Cesium.SceneMode.SCENE2D, baseLayer: false, // harita katmanı aşağıda eklenir
+      sceneMode: Cesium.SceneMode.SCENE2D, mapProjection: new Cesium.WebMercatorProjection(), baseLayer: false, // harita katmanı aşağıda eklenir
       requestRenderMode: true, // yalnızca değişiklik olunca çizer; ana sayfa boşta işlemciyi yormaz
       animation: false, timeline: false, baseLayerPicker: false, geocoder: false,
       homeButton: false, sceneModePicker: false, navigationHelpButton: false,
@@ -309,15 +311,10 @@
     });
     viewer.screenSpaceEventHandler.removeInputAction(Cesium.ScreenSpaceEventType.LEFT_DOUBLE_CLICK);
     viewer.scene.globe.baseColor = Cesium.Color.fromCssColorString(HARITA_ZEMINI);
-    // Uçuş ekranıyla aynı harita. Bağlantı hatasında bekleme süresi dolana kadar yeniden dener
-    let katman;
-    (function katmanEkle() {
-      if (katman) viewer.imageryLayers.remove(katman);
-      katman = Cesium.ImageryLayer.fromProviderAsync(Cesium.IonImageryProvider.fromAssetId(HARITA_VARLIK_ID));
-      haritaKoyuYap(katman, true);
-      katman.errorEvent.addEventListener(() => { if (!katman.ready && !sureDoldu()) setTimeout(katmanEkle, 2000); });
-      viewer.imageryLayers.add(katman, 0);
-    })();
+    // Uçuş ekranıyla aynı koyu harita
+    const katman = koyuHarita.katman();
+    viewer.imageryLayers.add(katman);
+    koyuHarita.yazilar(viewer);
     const sahne = viewer.scene, tuval = viewer.canvas;
     const renk = (r) => Cesium.Color.fromCssColorString(r);
     const SARI = renk('#F5B547'), MAVI = renk('#2563EB'), KOYU = renk('#0B1530'), GRI = renk('#8B93A3');
@@ -414,7 +411,7 @@
 
     odaklan(0);
     haritayiGuncelle();
-    return () => katman.ready && sahne.globe.tilesLoaded;
+    return () => katman.imageryProvider.cizilen > 0 && sahne.globe.tilesLoaded;
   }
 
   // Haritaya yüklenmesi için 10 saniye tanınır; bu sürede hazır olmazsa uçuş listesi açılır
@@ -427,7 +424,7 @@
       if (sureDoldu()) return;
       Cesium.Ion.defaultAccessToken = ION_ANAHTARI;
       try {
-        const hazirMi = haritayiKur(sureDoldu);
+        const hazirMi = haritayiKur();
         const bekle = setInterval(() => {
           if (sureDoldu()) clearInterval(bekle);
           else if (hazirMi()) { clearInterval(bekle); $('yukleniyor').hidden = true; }

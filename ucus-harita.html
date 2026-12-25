@@ -11,9 +11,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <link href="https://cesium.com/downloads/cesiumjs/releases/1.148/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
 <script src="https://cesium.com/downloads/cesiumjs/releases/1.148/Build/Cesium/Cesium.js"></script>
-<script src="harita-ayar.js?v=20261225-4"></script>
-<script src="rotalar.js?v=20261225-4"></script>
-<script src="anons.js?v=20261225-4"></script>
+<script src="harita-ayar.js?v=20261225-5"></script>
+<script src="harita-veri.js?v=20261225-5"></script>
+<script src="harita-ciz.js?v=20261225-5"></script>
+<script src="rotalar.js?v=20261225-5"></script>
+<script src="anons.js?v=20261225-5"></script>
 <style>
   /* Renkler: koyu tema varsayılan, "Koyu" düğmesi açık temaya geçirir */
   :root {
@@ -381,16 +383,18 @@
   function haritayiKur() {
     const koyuMu = () => !document.body.classList.contains('acik');
     const katmanOlustur = (id) => Cesium.ImageryLayer.fromProviderAsync(Cesium.IonImageryProvider.fromAssetId(id));
-    const yolHaritasi = katmanOlustur(HARITA_VARLIK_ID);
+    const koyuKatman = koyuHarita.katman();
     const viewer = new Cesium.Viewer('harita', {
       sceneMode: Cesium.SceneMode.SCENE2D,
-      baseLayer: yolHaritasi,
+      mapProjection: new Cesium.WebMercatorProjection(),
+      baseLayer: koyuKatman,
       animation: false, timeline: false, baseLayerPicker: false, geocoder: false,
       homeButton: false, sceneModePicker: false, navigationHelpButton: false,
       fullscreenButton: false, infoBox: false, selectionIndicator: false
     });
 
     viewer.scene.globe.baseColor = Cesium.Color.fromCssColorString(HARITA_ZEMINI);
+    const yerAdlari = koyuHarita.yazilar(viewer);
 
     const baslangic = Cesium.Cartographic.fromDegrees(ROTA_KALKIS.boylam, ROTA_KALKIS.enlem);
     const bitis = Cesium.Cartographic.fromDegrees(VARIS.boylam, VARIS.enlem);
@@ -430,21 +434,23 @@
       billboard: { image: 'data:image/svg+xml,' + encodeURIComponent(ucakSvg), rotation: new Cesium.CallbackProperty(() => -yonAl(ilerleme()), false), alignedAxis: Cesium.Cartesian3.ZERO }
     });
 
-    // Uydu görünümü: yol haritası ile uydu katmanından biri gösterilir. Yol haritası silinip yeniden eklenmez;
-    // öyle yapılınca Cesium yarı saydam katmanı iki kez çiziyor ve koyu haritanın rengi bozuluyor
-    let uyduKatmani;
+    // Üç katmandan biri gösterilir: koyu temada koyu harita, açık temada Google yol haritası, "Uydu" açıkken uydu
+    let acikKatman, uyduKatmani;
     const btnUydu = $('btn-uydu');
     btnUydu.hidden = false;
     btnUydu.addEventListener('click', () => {
       const uydu = btnUydu.getAttribute('aria-pressed') !== 'true';
       btnUydu.setAttribute('aria-pressed', String(uydu));
-      if (!uyduKatmani) viewer.imageryLayers.add(uyduKatmani = katmanOlustur(UYDU_VARLIK_ID));
-      uyduKatmani.show = uydu;
-      yolHaritasi.show = !uydu;
+      haritaTemasi();
     });
-    // "Koyu" düğmesi yol haritasını ve kod etiketlerini de koyu / açık yapar
+    // "Koyu" düğmesi haritayı ve kod etiketlerini de koyu / açık yapar
     haritaTemasi = () => {
-      haritaKoyuYap(yolHaritasi, koyuMu()); // uydu görüntüsü kendi renkleriyle kalır
+      const uydu = btnUydu.getAttribute('aria-pressed') === 'true';
+      if (uydu && !uyduKatmani) viewer.imageryLayers.add(uyduKatmani = katmanOlustur(UYDU_VARLIK_ID));
+      if (!uydu && !koyuMu() && !acikKatman) viewer.imageryLayers.add(acikKatman = katmanOlustur(HARITA_VARLIK_ID));
+      if (uyduKatmani) uyduKatmani.show = uydu;
+      if (acikKatman) acikKatman.show = !uydu && !koyuMu();
+      koyuKatman.show = yerAdlari.show = !uydu && koyuMu();
       const lacivert = Cesium.Color.fromCssColorString('#0B1530'), beyaz = Cesium.Color.WHITE;
       etiketler.forEach((e) => { e.fillColor = koyuMu() ? beyaz : lacivert; e.outlineColor = koyuMu() ? lacivert : beyaz; });
     };
