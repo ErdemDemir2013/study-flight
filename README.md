@@ -19,7 +19,8 @@ Bir rota seç, kalkışa geç ve iniş yapana kadar odaklan.
 - 🗺️ **Gerçek harita:** CesiumJS ile çizilen rota ve üzerinde hareket eden uçak
 - 🛫 **Gerçek rotalar:** İstanbul'dan kalkan ve 3 saate kadar süren uçuşlar
 - ⏱️ **Kısa uçuşlar:** 25–40 dakikalık gerçek kısa rotalar (ör. Bodø → Svolvær, Helsinki → Tallinn)
-- ✏️ **Özel süre:** 5–180 dakika arası istediğin süreyi seç, İstanbul → Antalya o sürede uçulsun
+- ✏️ **Özel süre:** Seçtiğin herhangi bir uçuşu 5 dakika ile 15 saat arası istediğin sürede tamamla
+- 🔁 **Yön değiştirme:** Kalkış ve varışı tek düğmeyle yer değiştir
 - ⏸️ **Kontroller:** Duraklat / devam et, erken bitir, süreyi düzenle
 - 🔊 **Kabin sesi:** Arka planda sakin bir uğultu
 - 🌓 **Görünüm:** Koyu / açık tema, sade mod, tam ekran, haritayı gizleme
@@ -36,7 +37,7 @@ Rota sürelerinin bir kısmı uçuş verilerinden alınmıştır. Başında **`~
 | `index.html` | Ana sayfa, haritadan uçuş seçimi ve özel süre |
 | `ucus-harita.html` | Uçuş ekranı: harita, zamanlayıcı ve kontroller |
 | `rotalar.js` | Rota listesi (kalkış, varış, koordinat, süre) |
-| `ulkeler.js` | Seçim ekranındaki siyasi haritanın ülke sınırları (Natural Earth) |
+| `harita-ayar.js` | Haritaların ortak ayarları (Cesium ion anahtarı) |
 
 ## Yerelde çalıştırma
 
@@ -45,7 +46,7 @@ Harita tarayıcı güvenliği nedeniyle dosyayı doğrudan açınca (`file://`) 
 - VS Code'da **Live Server** eklentisiyle `index.html` dosyasını aç, ya da
 - klasörde `python -m http.server` çalıştırıp `http://localhost:8000` adresine git.
 
-> Harita için bir [Cesium ion](https://ion.cesium.com/) erişim anahtarı gerekir. Anahtarı `ucus-harita.html` içindeki ilgili satıra ekle ve ion panelinden sadece kendi alan adınla sınırla.
+> Harita için bir [Cesium ion](https://ion.cesium.com/) erişim anahtarı gerekir. Anahtarı `harita-ayar.js` içindeki ilgili satıra ekle ve ion panelinden sadece kendi alan adınla sınırla.
 
 ## Kullanılan teknolojiler
 

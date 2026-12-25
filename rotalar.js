@@ -1,6 +1,6 @@
 // İstanbul Havalimanı (IST) çıkışlı direkt rotalar, 3 saate kadar.
 // dk: uçuş süresi (dakika). gercek: false ise süre mesafeden hesaplanmış tahmindir.
-const KALKIS = { kod: 'IST', sehir: 'İstanbul', enlem: 41.2753, boylam: 28.7519 };
+const KALKIS = { kod: 'IST', sehir: 'İstanbul', ulke: 'Türkiye', enlem: 41.2753, boylam: 28.7519 };
 const ROTALAR = [
   {"kod": "KZR", "sehir": "Kütahya", "ulke": "Türkiye", "dk": 60, "gercek": true, "enlem": 39.1131, "boylam": 30.1281},
   {"kod": "ONQ", "sehir": "Zonguldak", "ulke": "Türkiye", "dk": 60, "gercek": true, "enlem": 41.5064, "boylam": 32.0886},
@@ -139,3 +139,14 @@ ROTALAR.unshift(
 
 // Kalkışı yazılmamış rotalar İstanbul'dan kalkar
 ROTALAR.forEach((r) => { if (!r.kalkis) r.kalkis = KALKIS; });
+
+// Aynı uçuşun dönüş yönü: kalkış ve varış yer değiştirir, süre aynı kalır
+function tersRota(r) {
+  return { ...r.kalkis, dk: r.dk, gercek: r.gercek, kalkis: { kod: r.kod, sehir: r.sehir, ulke: r.ulke, enlem: r.enlem, boylam: r.boylam } };
+}
+// Kalkış ve varış koduna göre uçuşu bulur; listede yalnızca tersi varsa dönüş yönünü verir
+function rotaBul(kalkisKod, varisKod) {
+  const bul = (k, v) => ROTALAR.find((r) => r.kalkis.kod === k && r.kod === v);
+  const donus = bul(varisKod, kalkisKod);
+  return bul(kalkisKod, varisKod) || (donus && tersRota(donus));
+}

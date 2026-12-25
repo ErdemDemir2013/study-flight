@@ -7,6 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <link href="https://cesium.com/downloads/cesiumjs/releases/1.148/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
 <script src="https://cesium.com/downloads/cesiumjs/releases/1.148/Build/Cesium/Cesium.js"></script>
+<script src="harita-ayar.js"></script>
 <script src="rotalar.js"></script>
 <script src="anons.js"></script>
 <style>
@@ -113,7 +114,7 @@
     <div class="satir" style="color: var(--ikincil)">
       <span id="yuzde">%0 tamamlandı</span>
       <span>Evre: <b id="evre">Kalkış</b></span>
-      <label class="sure-alan" for="sure-girdi">Süre <input id="sure-girdi" type="number" min="5" max="180" step="1" value="50" inputmode="numeric"> dk</label>
+      <label class="sure-alan" for="sure-girdi">Süre <input id="sure-girdi" type="number" min="5" max="900" step="1" value="50" inputmode="numeric"> dk</label>
       <span>Tahmini varış <span id="varis">--:--</span></span>
     </div>
   </div>
@@ -136,20 +137,18 @@
 <button class="dugme sade-cikis" id="btn-sade-cikis" type="button">Sade moddan çık</button>
 
 <script>
-  // Cesium ion > Access Tokens sayfasından aldığın token'ı tırnakların arasına yapıştır.
-  if (window.Cesium) Cesium.Ion.defaultAccessToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJub25jZSI6IjlHSTFxNThzNk1oaEJNd00iLCJqdGkiOiJlMTZlMjE0YS1iZWRiLTQ1NDMtOGU3YS1iYjY0Y2VhOGU3ZDYiLCJpZCI6NTcyNDA3LCJzdWIiOiJFcmRlbURlbWlyMjAxMyIsImlzcyI6Imh0dHBzOi8vYXBpLmNlc2l1bS5jb20iLCJhdWQiOiJVbnRpdGxlZCIsImlhdCI6MTc5Nzg0NzExMX0.jQAz7U8MQKpVAImKlpFZcT1W9jqkNg3UqjQQO_AKIKQ';
+  if (window.Cesium) Cesium.Ion.defaultAccessToken = ION_ANAHTARI;
 
-  const HARITA_VARLIK_ID = 3830184; // Google Maps 2D Roadmap
   const UYDU_VARLIK_ID = 2;          // Bing Maps Aerial (her ion hesabında hazır gelir)
   // Ana sayfada seçilen uçuş (adres satırındaki ?hedef=..). Kalkış ve rotalar rotalar.js dosyasında.
   const adresAyar = new URLSearchParams(location.search);
   const hedefKod = adresAyar.get('hedef');
   const kalkisKod = adresAyar.get('kalkis') || KALKIS.kod;
-  const VARIS = ROTALAR.find((r) => r.kod === hedefKod && r.kalkis.kod === kalkisKod) || ROTALAR.find((r) => r.kod === 'ADB');
+  const VARIS = rotaBul(kalkisKod, hedefKod) || ROTALAR.find((r) => r.kod === 'ADB');
   const ROTA_KALKIS = VARIS.kalkis;
-  // Odak süresi = uçuşun gerçek süresi. Ana sayfada "Özel süre" seçildiyse ?sure=.. kullanılır.
+  // Odak süresi = uçuşun gerçek süresi. Ana sayfada bu uçuş için "Özel süre" açıldıysa ?sure=.. kullanılır.
   const ozelSure = Math.round(Number(adresAyar.get('sure')));
-  const SURE_DK = Number.isFinite(ozelSure) && ozelSure > 0 ? Math.min(180, Math.max(5, ozelSure)) : VARIS.dk;
+  const SURE_DK = Number.isFinite(ozelSure) && ozelSure > 0 ? Math.min(900, Math.max(5, ozelSure)) : VARIS.dk;
 
   // ---------- Zamanlayıcı ----------
   let toplamMs = SURE_DK * 60 * 1000;
@@ -245,7 +244,7 @@
   function sureyiUygula() {
     let dk = Math.round(Number(sureGirdi.value));
     if (!Number.isFinite(dk)) dk = toplamMs / 60000;
-    dk = Math.min(180, Math.max(5, dk));
+    dk = Math.min(900, Math.max(5, dk));
     sureGirdi.value = dk;
     tik();
     toplamMs = dk * 60 * 1000;

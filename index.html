@@ -54,6 +54,11 @@
   .kutu small { display: block; margin-bottom: 4px; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--soluk); }
   .kutu strong { display: block; font-family: 'Space Grotesk', sans-serif; font-size: 22px; line-height: 1.25; }
   .kutu .ozel-alan { padding: 0; }
+  .istikamet-satiri { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .yon-dugme { flex-shrink: 0; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--kenar); background: transparent; color: var(--vurgu); cursor: pointer; }
+  .yon-dugme:disabled, .ozel-dugme:disabled { opacity: .45; cursor: default; }
+  .gercek-sure { display: block; margin-top: 4px; font-size: 13px; color: var(--soluk); }
+  .gercek-sure[hidden] { display: none; }
   .ozel-dugme { align-self: flex-start; min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--kenar); background: transparent; color: var(--ikincil); font: inherit; font-size: 14px; cursor: pointer; }
   .ozel-dugme[aria-pressed="true"] { border-color: var(--vurgu); color: var(--yazi); }
   .ozel-dugme[hidden] { display: none; }
@@ -136,18 +141,23 @@
 
   <div class="secim">
     <div class="kutu">
-      <div aria-live="polite"><small>İstikamet</small><strong id="istikamet">Haritadan bir havalimanı seç</strong></div>
-      <div aria-live="polite"><small>Uçuş süresi</small><strong id="ucus-suresi">--</strong></div>
-      <button class="ozel-dugme" id="ozel" type="button" aria-pressed="false">Özel süre (İstanbul → Antalya)</button>
+      <div class="istikamet-satiri">
+        <div aria-live="polite"><small>İstikamet</small><strong id="istikamet">Haritadan bir havalimanı seç</strong></div>
+        <button class="yon-dugme" id="yon-degistir" type="button" aria-label="Kalkış ve varışı değiştir" title="Kalkış ve varışı değiştir" disabled>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg>
+        </button>
+      </div>
+      <div aria-live="polite"><small>Uçuş süresi</small><strong id="ucus-suresi">--</strong><span class="gercek-sure" id="gercek-sure" hidden></span></div>
+      <button class="ozel-dugme" id="ozel" type="button" aria-pressed="false" disabled>Özel süre</button>
       <label class="ozel-alan" id="ozel-alan" hidden>
         Süre
-        <input id="ozel-dk" type="number" min="5" max="180" step="1" value="45" inputmode="numeric">
+        <input id="ozel-dk" type="number" min="5" max="900" step="1" value="30" inputmode="numeric">
         dakika
       </label>
-      <button class="ozel-dugme" id="istanbula-don" type="button" hidden>İstanbul kalkışına dön</button>
+      <button class="ozel-dugme" id="istanbula-don" type="button" hidden>İstanbul uçuşlarına dön</button>
     </div>
     <button class="basla" id="basla" type="button" disabled>Check-in'e geç</button>
-    <p class="not"><span id="harita-notu">Mavi noktalar kalkış, sarı noktalar varış yerleridir. Başka bir mavi noktaya tıklarsan kalkış orası olur; kısa uçuşlar oralardadır (haritayı uzaklaştırınca görünürler). </span>~ işaretli süreler yaklaşıktır.</p>
+    <p class="not"><span id="harita-notu">Gitmek istediğin sarı noktaya tıkla; oradan kalkmak istersen istikametin yanındaki düğmeyle yönü değiştir. Diğer mavi noktalarda kısa uçuşlar var (haritayı uzaklaştırınca görünürler). </span>~ işaretli süreler yaklaşıktır.</p>
   </div>
   </div>
 
@@ -190,7 +200,7 @@
 </div>
 
 <script src="rotalar.js"></script>
-<script src="ulkeler.js"></script>
+<script src="harita-ayar.js"></script>
 <script src="anons.js"></script>
 <script>
   const sureYaz = (dk) => (dk >= 60 ? Math.floor(dk / 60) + ' sa ' : '') + String(dk % 60).padStart(2, '0') + ' dk';
@@ -198,36 +208,45 @@
   const liste = $('ucuslar');
   const basla = $('basla');
   const UCUSLAR = ROTALAR.filter((r) => r.dk > 15);
-  let kalkis = KALKIS;   // haritada seçili kalkış
-  let secilen = null;    // seçili rota ya da { ozel: true }
+  let merkez = KALKIS;   // haritada seçili mavi nokta (uçuşların bağlı olduğu merkez)
+  let secilen = null;    // UCUSLAR içinden seçili uçuş
+  let ters = false;      // true: seçilen havalimanından merkeze uçulur
+  let ozel = false;      // true: uçuş gerçek süresi yerine özel sürede tamamlanır
   let haritayiGuncelle = () => {}; // harita kurulunca dolar
 
-  // Özel süre: İstanbul'dan Antalya'ya, süreyi kullanıcı seçer (5–180 dk)
-  const OZEL_ROTA = ROTALAR.find((r) => r.kod === 'AYT' && r.kalkis.kod === KALKIS.kod);
+  // Uçulacak rota: yön değiştirildiyse kalkış ve varış yer değiştirir
+  const seciliRota = () => (secilen && ters ? tersRota(secilen) : secilen);
+  const gercekSure = (r) => (r.gercek ? '' : '~') + sureYaz(r.dk);
+
+  // Özel süre: seçilen herhangi bir uçuş 5–900 dk arası istenen sürede tamamlanır
   const ozelDk = $('ozel-dk');
   const ozelDakika = () => {
     const dk = Math.round(Number(ozelDk.value));
-    return Number.isFinite(dk) && dk > 0 ? Math.min(180, Math.max(5, dk)) : 45;
+    return Number.isFinite(dk) && dk > 0 ? Math.min(900, Math.max(5, dk)) : 30;
   };
-  const seciliRota = () => (secilen && secilen.ozel ? OZEL_ROTA : secilen);
 
   // Kutuyu, düğmeleri, listeyi ve haritayı seçime göre günceller
   function secimiGoster() {
-    const r = seciliRota(), ozel = !!(secilen && secilen.ozel);
+    const r = seciliRota();
     $('istikamet').textContent = r ? r.kalkis.sehir + ' → ' + r.sehir
-      : kalkis === KALKIS ? 'Haritadan bir havalimanı seç' : kalkis.sehir + ' → varış seç';
-    $('ucus-suresi').textContent = !r ? '--' : ozel ? sureYaz(ozelDakika()) : (r.gercek ? '' : '~') + sureYaz(r.dk);
+      : merkez === KALKIS ? 'Haritadan bir havalimanı seç' : merkez.sehir + ' → varış seç';
+    $('yon-degistir').disabled = !r;
+    $('ucus-suresi').textContent = !r ? '--' : ozel ? sureYaz(ozelDakika()) : gercekSure(r);
+    $('gercek-sure').hidden = !(r && ozel);
+    if (r) $('gercek-sure').textContent = 'Gerçek süre ' + gercekSure(r);
+    $('ozel').disabled = !r;
     $('ozel').setAttribute('aria-pressed', String(ozel));
-    $('ozel-alan').hidden = !ozel;
-    $('istanbula-don').hidden = kalkis === KALKIS || document.body.classList.contains('liste-modu');
-    basla.disabled = !secilen;
+    $('ozel-alan').hidden = !(r && ozel);
+    $('istanbula-don').hidden = merkez === KALKIS || document.body.classList.contains('liste-modu');
+    basla.disabled = !r;
     liste.querySelectorAll('.ucus').forEach((x, i) => x.setAttribute('aria-pressed', String(UCUSLAR[i] === secilen)));
     haritayiGuncelle();
   }
-  function rotaSec(r) { secilen = r; kalkis = seciliRota().kalkis; secimiGoster(); }
-  function kalkisSec(h) { kalkis = h; secilen = null; secimiGoster(); }
+  function rotaSec(r) { secilen = r; merkez = r.kalkis; secimiGoster(); }
+  function merkezSec(h) { merkez = h; secilen = null; ters = false; secimiGoster(); }
 
-  $('ozel').addEventListener('click', () => { rotaSec({ ozel: true }); ozelDk.focus(); });
+  $('yon-degistir').addEventListener('click', () => { ters = !ters; secimiGoster(); });
+  $('ozel').addEventListener('click', () => { ozel = !ozel; secimiGoster(); if (ozel) ozelDk.focus(); });
   ozelDk.addEventListener('input', secimiGoster);
   ozelDk.addEventListener('change', () => { ozelDk.value = ozelDakika(); secimiGoster(); });
 
@@ -258,97 +277,43 @@
   }
 
   // ---------- Seçim haritası ----------
-  // Siyasi harita: ülkeler ulkeler.js'teki sınırlardan, her yakınlıkta net görünsün diye
-  // harita karolarına tarayıcıda çizilir. Harita sunucusu ya da anahtar gerekmez.
-  const ULKE_RENKLERI = ['#F3C9C0', '#CFE3B4', '#D9CBE8', '#F6E3B0', '#BFE0D3', '#F2CFE0', '#E3D3BC'];
-  const DENIZ = '#B5D5EA';
-  function siyasiHaritaKatmani() {
-    const karo = 512;
-    const duzen = new Cesium.GeographicTilingScheme();
-    ULKELER.forEach((u) => {
-      u.cizimler = u.halkalar.map((n) => {
-        let b0 = 180, b1 = -180, e0 = 90, e1 = -90;
-        for (let i = 0; i < n.length; i += 2) {
-          b0 = Math.min(b0, n[i]); b1 = Math.max(b1, n[i]); e0 = Math.min(e0, n[i + 1]); e1 = Math.max(e1, n[i + 1]);
-        }
-        return { n, b0, b1, e0, e1 };
-      });
-    });
-    function requestImage(x, y, seviye) {
-      const d = duzen.tileXYToRectangle(x, y, seviye), derece = Cesium.Math.toDegrees;
-      const bati = derece(d.west), dogu = derece(d.east), guney = derece(d.south), kuzey = derece(d.north);
-      const olcek = karo / (dogu - bati);
-      const tuval = document.createElement('canvas');
-      tuval.width = tuval.height = karo;
-      const c = tuval.getContext('2d');
-      c.fillStyle = DENIZ; c.fillRect(0, 0, karo, karo);
-      c.strokeStyle = '#6B7896'; c.lineWidth = 1.5; c.lineJoin = 'round';
-      const pay = 4 / olcek; // komşu karodaki çizginin kalınlığı da görünsün
-      ULKELER.forEach((u) => {
-        const gorunen = u.cizimler.filter((h) => h.b1 > bati - pay && h.b0 < dogu + pay && h.e1 > guney - pay && h.e0 < kuzey + pay
-          && (h.b1 - h.b0) * olcek + (h.e1 - h.e0) * olcek > 2); // uzaktan görünmeyecek adacıklar atlanır
-        if (!gorunen.length) return;
-        c.beginPath();
-        gorunen.forEach(({ n }) => {
-          let sx = Infinity, sy = Infinity;
-          for (let i = 0; i < n.length; i += 2) {
-            const px = (n[i] - bati) * olcek, py = (kuzey - n[i + 1]) * olcek;
-            if (i && Math.abs(px - sx) + Math.abs(py - sy) < 1) continue; // bir pikselden kısa adımlar çizimi yavaşlatmasın
-            c[i ? 'lineTo' : 'moveTo'](px, py);
-            sx = px; sy = py;
-          }
-          c.closePath();
-        });
-        c.fillStyle = ULKE_RENKLERI[u.renk - 1];
-        c.fill('evenodd'); c.stroke();
-      });
-      return Promise.resolve(tuval);
-    }
-    return new Cesium.ImageryLayer({
-      tileWidth: karo, tileHeight: karo, minimumLevel: 0, maximumLevel: 9, tilingScheme: duzen, rectangle: duzen.rectangle,
-      errorEvent: new Cesium.Event(), credit: new Cesium.Credit('Natural Earth'), hasAlphaChannel: false,
-      getTileCredits: () => undefined, pickFeatures: () => undefined, requestImage
-    });
-  }
-
-  function haritayiKur() {
+  function haritayiKur(sureDoldu) {
     const viewer = new Cesium.Viewer('harita', {
-      sceneMode: Cesium.SceneMode.SCENE2D, baseLayer: siyasiHaritaKatmani(),
+      sceneMode: Cesium.SceneMode.SCENE2D, baseLayer: false, // harita katmanı aşağıda eklenir
       requestRenderMode: true, // yalnızca değişiklik olunca çizer; ana sayfa boşta işlemciyi yormaz
       animation: false, timeline: false, baseLayerPicker: false, geocoder: false,
       homeButton: false, sceneModePicker: false, navigationHelpButton: false,
       fullscreenButton: false, infoBox: false, selectionIndicator: false
     });
     viewer.screenSpaceEventHandler.removeInputAction(Cesium.ScreenSpaceEventType.LEFT_DOUBLE_CLICK);
+    // Uçuş ekranıyla aynı harita. Bağlantı hatasında bekleme süresi dolana kadar yeniden dener
+    let katman;
+    (function katmanEkle() {
+      if (katman) viewer.imageryLayers.remove(katman);
+      katman = Cesium.ImageryLayer.fromProviderAsync(Cesium.IonImageryProvider.fromAssetId(HARITA_VARLIK_ID));
+      katman.errorEvent.addEventListener(() => { if (!katman.ready && !sureDoldu()) setTimeout(katmanEkle, 2000); });
+      viewer.imageryLayers.add(katman, 0);
+    })();
     const sahne = viewer.scene, tuval = viewer.canvas;
     const renk = (r) => Cesium.Color.fromCssColorString(r);
     const SARI = renk('#F5B547'), MAVI = renk('#2563EB'), KOYU = renk('#0B1530'), SOLUK = renk('#7C8AA8').withAlpha(.45);
 
-    // Ülke adları (havalimanlarının altında kalır; küçük ülkelerinki yakınlaşınca çıkar)
-    const ulkeAdlari = sahne.primitives.add(new Cesium.LabelCollection());
-    ULKELER.forEach((u) => ulkeAdlari.add({
-      position: Cesium.Cartesian3.fromDegrees(u.boylam, u.enlem), text: u.ad, font: '600 14px Inter, sans-serif',
-      fillColor: renk('#46536F'), outlineColor: Cesium.Color.WHITE.withAlpha(.7), outlineWidth: 3, style: Cesium.LabelStyle.FILL_AND_OUTLINE,
-      horizontalOrigin: Cesium.HorizontalOrigin.CENTER, verticalOrigin: Cesium.VerticalOrigin.CENTER,
-      distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, 3e7 / 2 ** u.onem)
-    }));
-
     // Her havalimanı bir nokta ve bir kod etiketi
     const noktalar = sahne.primitives.add(new Cesium.PointPrimitiveCollection());
     const etiketler = sahne.primitives.add(new Cesium.LabelCollection());
-    const kalkislar = [...new Map(UCUSLAR.map((r) => [r.kalkis.kod, r.kalkis])).values()];
+    const merkezler = [...new Map(UCUSLAR.map((r) => [r.kalkis.kod, r.kalkis])).values()];
     const alanlar = new Map();
-    [...kalkislar, ...UCUSLAR].forEach((h) => {
+    [...merkezler, ...UCUSLAR].forEach((h) => {
       if (alanlar.has(h.kod)) return;
       const position = Cesium.Cartesian3.fromDegrees(h.boylam, h.enlem);
       alanlar.set(h.kod, {
-        h, position, kalkisMi: kalkislar.includes(h),
+        h, position, merkezMi: merkezler.includes(h),
         nokta: noktalar.add({ position }),
         etiket: etiketler.add({ position, text: h.kod, font: '600 13px Inter, sans-serif', fillColor: KOYU, outlineColor: Cesium.Color.WHITE, outlineWidth: 4,
           style: Cesium.LabelStyle.FILL_AND_OUTLINE, horizontalOrigin: Cesium.HorizontalOrigin.CENTER, pixelOffset: new Cesium.Cartesian2(0, 20) })
       });
     });
-    const rotaBul = (kod) => UCUSLAR.find((r) => r.kod === kod && r.kalkis.kod === kalkis.kod);
+    const merkezdenBul = (kod) => UCUSLAR.find((r) => r.kod === kod && r.kalkis.kod === merkez.kod);
 
     // Seçilen rota: uçuş ekranındaki gibi büyük daire boyunca sarı çizgi
     let cizgi = [];
@@ -359,26 +324,28 @@
       return Array.from({ length: 65 }, (_, i) => { const c = g.interpolateUsingFraction(i / 64); return Cesium.Cartesian3.fromRadians(c.longitude, c.latitude); });
     }
 
-    // Kalkış değişince harita, oradan uçulan yerleri gösterecek şekilde kayar
-    function kalkisaOdaklan(sure) {
+    // Merkez değişince harita, oradan uçulan yerleri gösterecek şekilde kayar
+    function merkezeOdaklan(sure) {
       // Dar ekranda noktalar üst üste binmesin diye İstanbul için Türkiye ve çevresi gösterilir
-      if (kalkis.kod === KALKIS.kod && tuval.clientWidth < 600) {
+      if (merkez.kod === KALKIS.kod && tuval.clientWidth < 600) {
         viewer.camera.flyTo({ duration: sure, destination: Cesium.Rectangle.fromDegrees(24, 32, 45, 46) });
         return;
       }
-      const h = [kalkis, ...UCUSLAR.filter((r) => r.kalkis.kod === kalkis.kod)];
+      const h = [merkez, ...UCUSLAR.filter((r) => r.kalkis.kod === merkez.kod)];
       const b = h.map((x) => x.boylam), e = h.map((x) => x.enlem);
       viewer.camera.flyTo({ duration: sure, destination: Cesium.Rectangle.fromDegrees(Math.min(...b) - 1, Math.min(...e) - 1, Math.max(...b) + 1, Math.max(...e) + 1) });
     }
 
-    let sonKalkis = kalkis.kod;
+    let sonMerkez = merkez.kod;
     haritayiGuncelle = () => {
       const secili = seciliRota();
       alanlar.forEach((a, kod) => {
-        const vurgulu = kod === kalkis.kod || (secili && kod === secili.kod);
-        const acik = a.kalkisMi || !!rotaBul(kod);
-        a.nokta.color = a.kalkisMi ? MAVI : acik ? SARI : SOLUK;
-        a.nokta.outlineColor = !acik ? Cesium.Color.TRANSPARENT : a.kalkisMi ? Cesium.Color.WHITE : KOYU;
+        const vurgulu = kod === merkez.kod || (secilen && kod === secilen.kod);
+        const acik = a.merkezMi || !!merkezdenBul(kod);
+        // Yön değiştirildiyse seçili iki noktanın renkleri de yer değiştirir: kalkış mavi, varış sarı
+        const mavi = secili && vurgulu ? kod === secili.kalkis.kod : a.merkezMi;
+        a.nokta.color = mavi ? MAVI : acik ? SARI : SOLUK;
+        a.nokta.outlineColor = !acik ? Cesium.Color.TRANSPARENT : mavi ? Cesium.Color.WHITE : KOYU;
         a.nokta.outlineWidth = vurgulu ? 3 : acik ? 1.5 : 0;
         a.nokta.pixelSize = vurgulu ? 16 : acik ? 11 : 6;
         a.etiket.show = acik;
@@ -386,7 +353,7 @@
         a.etiket.distanceDisplayCondition = vurgulu ? undefined : new Cesium.DistanceDisplayCondition(0, 700000);
       });
       cizgi = cizgiHesapla(secili);
-      if (sonKalkis !== kalkis.kod) { sonKalkis = kalkis.kod; kalkisaOdaklan(0.8); }
+      if (sonMerkez !== merkez.kod) { sonMerkez = merkez.kod; merkezeOdaklan(0.8); }
       sahne.requestRender();
     };
 
@@ -394,7 +361,7 @@
     function enYakin(konum, sinir) {
       let bulunan = null, enAz = sinir;
       alanlar.forEach((a, kod) => {
-        if (!a.kalkisMi && !rotaBul(kod)) return;
+        if (!a.merkezMi && !merkezdenBul(kod)) return;
         const p = Cesium.SceneTransforms.worldToWindowCoordinates(sahne, a.position);
         const u = p ? Math.hypot(p.x - konum.x, p.y - konum.y) : Infinity;
         if (u < enAz) { enAz = u; bulunan = { a, p }; }
@@ -406,26 +373,26 @@
     girdi.setInputAction((o) => {
       const b = enYakin(o.position, 22);
       if (!b) return;
-      if (!b.a.kalkisMi) rotaSec(rotaBul(b.a.h.kod));
-      else if (b.a.h.kod !== kalkis.kod) kalkisSec(b.a.h);
+      if (!b.a.merkezMi) rotaSec(merkezdenBul(b.a.h.kod));
+      else if (b.a.h.kod !== merkez.kod) merkezSec(b.a.h);
     }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
     girdi.setInputAction((o) => {
       const b = enYakin(o.endPosition, 16);
       tuval.style.cursor = b ? 'pointer' : '';
       ipucu.hidden = !b;
       if (!b) return;
-      const r = rotaBul(b.a.h.kod);
+      const r = merkezdenBul(b.a.h.kod);
       ipucu.textContent = b.a.h.sehir + ' · ' + (r ? (r.gercek ? '' : '~') + sureYaz(r.dk) : 'kalkış');
       ipucu.style.left = b.p.x + 'px'; ipucu.style.top = b.p.y + 'px';
     }, Cesium.ScreenSpaceEventType.MOUSE_MOVE);
     const ipucuGizle = () => { ipucu.hidden = true; };
     tuval.addEventListener('pointerleave', ipucuGizle);
     viewer.camera.moveStart.addEventListener(ipucuGizle);
-    $('istanbula-don').addEventListener('click', () => kalkisSec(KALKIS));
+    $('istanbula-don').addEventListener('click', () => merkezSec(KALKIS));
 
-    kalkisaOdaklan(0);
+    merkezeOdaklan(0);
     haritayiGuncelle();
-    return () => sahne.globe.tilesLoaded;
+    return () => katman.ready && sahne.globe.tilesLoaded;
   }
 
   // Haritaya yüklenmesi için 10 saniye tanınır; bu sürede hazır olmazsa uçuş listesi açılır
@@ -436,8 +403,9 @@
     setTimeout(() => { if (!$('yukleniyor').hidden) listeyeGec(); }, HARITA_BEKLEME_MS);
     function kur() {
       if (sureDoldu()) return;
+      Cesium.Ion.defaultAccessToken = ION_ANAHTARI;
       try {
-        const hazirMi = haritayiKur();
+        const hazirMi = haritayiKur(sureDoldu);
         const bekle = setInterval(() => {
           if (sureDoldu()) clearInterval(bekle);
           else if (hazirMi()) { clearInterval(bekle); $('yukleniyor').hidden = true; }
@@ -504,18 +472,11 @@
   basla.addEventListener('click', () => {
     if (!secilen) return;
     const adres = new URL('ucus-harita.html', location.href);
-    let kalkis, varis, dk;
-    if (secilen.ozel) {
-      kalkis = KALKIS; varis = OZEL_ROTA; dk = ozelDakika();
-      adres.searchParams.set('hedef', 'AYT');
-      adres.searchParams.set('kalkis', KALKIS.kod);
-      adres.searchParams.set('sure', dk);
-    } else {
-      kalkis = secilen.kalkis; varis = secilen; dk = secilen.dk;
-      adres.searchParams.set('hedef', secilen.kod);
-      adres.searchParams.set('kalkis', secilen.kalkis.kod);
-    }
-    biletiKes(kalkis, varis, dk, adres.href);
+    const rota = seciliRota(), dk = ozel ? ozelDakika() : rota.dk;
+    adres.searchParams.set('hedef', rota.kod);
+    adres.searchParams.set('kalkis', rota.kalkis.kod);
+    if (ozel) adres.searchParams.set('sure', dk);
+    biletiKes(rota.kalkis, rota, dk, adres.href);
   });
 </script>
 </body>
