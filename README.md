@@ -9,7 +9,7 @@ Bir rota seç, kalkışa geç ve iniş yapana kadar odaklan.
 
 ## Nasıl çalışır?
 
-1. **Uçuşunu seç.** Ana sayfada İstanbul'dan kalkan gerçek rotalar listelenir. Her uçuşun yanında yazan süre, o çalışma seansının süresidir.
+1. **Uçuşunu seç.** Ana sayfadaki haritada bir havalimanına tıkla. Yandaki kutuda yazan uçuş süresi, o çalışma seansının süresidir. Sonra **Check-in'e geç**.
 2. **Kalkış yap.** Uçuş ekranında harita üzerinde rotan çizilir, uçak varış noktasına doğru ilerler.
 3. **Odaklan.** Zamanlayıcı geri sayarken uçuş aşamaları değişir: *Kalkış → Seyir → Alçalma → İniş*.
 4. **İniş yap.** Süre bittiğinde uçuşun tamamlanır.
@@ -33,9 +33,10 @@ Rota sürelerinin bir kısmı uçuş verilerinden alınmıştır. Başında **`~
 
 | Dosya | Açıklama |
 |---|---|
-| `index.html` | Ana sayfa, uçuş listesi ve özel süre seçimi |
+| `index.html` | Ana sayfa, haritadan uçuş seçimi ve özel süre |
 | `ucus-harita.html` | Uçuş ekranı: harita, zamanlayıcı ve kontroller |
 | `rotalar.js` | Rota listesi (kalkış, varış, koordinat, süre) |
+| `ulkeler.js` | Seçim ekranındaki siyasi haritanın ülke sınırları (Natural Earth) |
 
 ## Yerelde çalıştırma
 
