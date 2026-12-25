@@ -17,7 +17,7 @@ Bir rota seç, kalkışa geç ve iniş yapana kadar odaklan.
 ## Özellikler
 
 - 🗺️ **Gerçek harita:** CesiumJS ile çizilen rota ve üzerinde hareket eden uçak
-- 🛫 **Gerçek rotalar:** İstanbul'dan kalkan ve 3 saate kadar süren uçuşlar
+- 🛫 **Gerçek rotalar:** Haritadaki 135 havalimanından istediğinden kalk; oradan gerçekte uçulmayan yerler gri görünür
 - ⏱️ **Kısa uçuşlar:** 25–40 dakikalık gerçek kısa rotalar (ör. Bodø → Svolvær, Helsinki → Tallinn)
 - ✏️ **Özel süre:** Seçtiğin herhangi bir uçuşu 5 dakika ile 15 saat arası istediğin sürede tamamla
 - 🔁 **Yön değiştirme:** Kalkış ve varışı tek düğmeyle yer değiştir
@@ -29,6 +29,8 @@ Bir rota seç, kalkışa geç ve iniş yapana kadar odaklan.
 ## Süreler hakkında
 
 Rota sürelerinin bir kısmı uçuş verilerinden alınmıştır. Başında **`~`** işareti olan süreler, mesafeye göre hesaplanmış tahmini sürelerdir.
+
+Havalimanları arasındaki uçuşlar ve süreleri [airline-route-data](https://github.com/Jonty/airline-route-data) verisinden (Eylül 2026) alınmıştır.
 
 ## Dosyalar
 

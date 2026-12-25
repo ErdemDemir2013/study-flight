@@ -142,7 +142,7 @@
   <div class="secim">
     <div class="kutu">
       <div class="istikamet-satiri">
-        <div aria-live="polite"><small>İstikamet</small><strong id="istikamet">Haritadan bir havalimanı seç</strong></div>
+        <div aria-live="polite"><small>İstikamet</small><strong id="istikamet">İstanbul → varış seç</strong></div>
         <button class="yon-dugme" id="yon-degistir" type="button" aria-label="Kalkış ve varışı değiştir" title="Kalkış ve varışı değiştir" disabled>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg>
         </button>
@@ -154,10 +154,10 @@
         <input id="ozel-dk" type="number" min="5" max="900" step="1" value="30" inputmode="numeric">
         dakika
       </label>
-      <button class="ozel-dugme" id="istanbula-don" type="button" hidden>İstanbul uçuşlarına dön</button>
+      <button class="ozel-dugme" id="kalkis-degistir" type="button">Kalkışı değiştir</button>
     </div>
     <button class="basla" id="basla" type="button" disabled>Check-in'e geç</button>
-    <p class="not"><span id="harita-notu">Gitmek istediğin sarı noktaya tıkla; oradan kalkmak istersen istikametin yanındaki düğmeyle yönü değiştir. Diğer mavi noktalarda kısa uçuşlar var (haritayı uzaklaştırınca görünürler). </span>~ işaretli süreler yaklaşıktır.</p>
+    <p class="not"><span id="harita-notu">Sarı noktalar, mavi kalkış noktandan gerçekten uçulan yerlerdir; gri noktalara oradan uçuş yok. </span>~ işaretli süreler yaklaşıktır.</p>
   </div>
   </div>
 
@@ -199,24 +199,24 @@
   <button class="bilet-vazgec" id="bilet-vazgec" type="button">Vazgeç</button>
 </div>
 
-<script src="rotalar.js"></script>
-<script src="harita-ayar.js"></script>
-<script src="anons.js"></script>
+<!-- ?v=...: dosyalar değişince bu sayıyı (ucus-harita.html'de de) artır; yoksa tarayıcı önbellekteki eski dosyayı kullanabilir -->
+<script src="rotalar.js?v=20261225-2"></script>
+<script src="harita-ayar.js?v=20261225-2"></script>
+<script src="anons.js?v=20261225-2"></script>
 <script>
   const sureYaz = (dk) => (dk >= 60 ? Math.floor(dk / 60) + ' sa ' : '') + String(dk % 60).padStart(2, '0') + ' dk';
+  const SURUM = '20261225-2'; // yukarıdaki ?v= ile aynı
   const $ = (id) => document.getElementById(id);
   const liste = $('ucuslar');
   const basla = $('basla');
-  const UCUSLAR = ROTALAR.filter((r) => r.dk > 15);
-  let merkez = KALKIS;   // haritada seçili mavi nokta (uçuşların bağlı olduğu merkez)
-  let secilen = null;    // UCUSLAR içinden seçili uçuş
-  let ters = false;      // true: seçilen havalimanından merkeze uçulur
+  let kalkis = HAVALIMANLARI[KALKIS.kod]; // null: kalkış havalimanı seçiliyor
+  let varis = null;
   let ozel = false;      // true: uçuş gerçek süresi yerine özel sürede tamamlanır
   let haritayiGuncelle = () => {}; // harita kurulunca dolar
 
-  // Uçulacak rota: yön değiştirildiyse kalkış ve varış yer değiştirir
-  const seciliRota = () => (secilen && ters ? tersRota(secilen) : secilen);
+  const seciliRota = () => (kalkis && varis ? rotaBul(kalkis.kod, varis.kod) : undefined);
   const gercekSure = (r) => (r.gercek ? '' : '~') + sureYaz(r.dk);
+  const listeModu = () => document.body.classList.contains('liste-modu');
 
   // Özel süre: seçilen herhangi bir uçuş 5–900 dk arası istenen sürede tamamlanır
   const ozelDk = $('ozel-dk');
@@ -228,8 +228,9 @@
   // Kutuyu, düğmeleri, listeyi ve haritayı seçime göre günceller
   function secimiGoster() {
     const r = seciliRota();
+    $('ipucu').hidden = true;
     $('istikamet').textContent = r ? r.kalkis.sehir + ' → ' + r.sehir
-      : merkez === KALKIS ? 'Haritadan bir havalimanı seç' : merkez.sehir + ' → varış seç';
+      : kalkis ? kalkis.sehir + ' → varış seç' : 'Kalkış havalimanını seç';
     $('yon-degistir').disabled = !r;
     $('ucus-suresi').textContent = !r ? '--' : ozel ? sureYaz(ozelDakika()) : gercekSure(r);
     $('gercek-sure').hidden = !(r && ozel);
@@ -237,41 +238,58 @@
     $('ozel').disabled = !r;
     $('ozel').setAttribute('aria-pressed', String(ozel));
     $('ozel-alan').hidden = !(r && ozel);
-    $('istanbula-don').hidden = merkez === KALKIS || document.body.classList.contains('liste-modu');
+    $('kalkis-degistir').disabled = !kalkis;
     basla.disabled = !r;
-    liste.querySelectorAll('.ucus').forEach((x, i) => x.setAttribute('aria-pressed', String(UCUSLAR[i] === secilen)));
+    if (listeModu()) listeyiGoster();
     haritayiGuncelle();
   }
-  function rotaSec(r) { secilen = r; merkez = r.kalkis; secimiGoster(); }
-  function merkezSec(h) { merkez = h; secilen = null; ters = false; secimiGoster(); }
+  // Seçilebilir havalimanı: kalkış seçilirken hepsi, varış seçilirken kalkıştan gerçekten uçulanlar
+  const secilebilir = (kod) => !kalkis || !!rotaBul(kalkis.kod, kod);
+  function havalimaniSec(kod) {
+    if (!secilebilir(kod)) return;
+    if (kalkis) varis = HAVALIMANLARI[kod];
+    else kalkis = HAVALIMANLARI[kod];
+    secimiGoster();
+  }
 
-  $('yon-degistir').addEventListener('click', () => { ters = !ters; secimiGoster(); });
+  $('yon-degistir').addEventListener('click', () => { [kalkis, varis] = [varis, kalkis]; secimiGoster(); });
+  $('kalkis-degistir').addEventListener('click', () => { kalkis = varis = null; secimiGoster(); });
   $('ozel').addEventListener('click', () => { ozel = !ozel; secimiGoster(); if (ozel) ozelDk.focus(); });
   ozelDk.addEventListener('input', secimiGoster);
   ozelDk.addEventListener('change', () => { ozelDk.value = ozelDakika(); secimiGoster(); });
 
-  // Harita yüklenemezse uçuşlar liste olarak gösterilir (en kısa süreden en uzuna)
+  // Harita yüklenemezse havalimanları liste olarak gösterilir (uçuşlar kısadan uzuna)
+  let listedekiKalkis;
+  function listeyiGoster() {
+    if (listedekiKalkis !== kalkis) {
+      listedekiKalkis = kalkis;
+      const satirlar = kalkis ? kalkisUcuslari(kalkis.kod)
+        : Object.values(HAVALIMANLARI).sort((a, b) => a.sehir.localeCompare(b.sehir, 'tr'));
+      liste.replaceChildren(...satirlar.map((h) => {
+        const d = document.createElement('button');
+        d.type = 'button'; d.className = 'ucus'; d.dataset.kod = h.kod;
+        const kod = document.createElement('span'); kod.className = 'kod'; kod.textContent = h.kod;
+        const yer = document.createElement('span'); yer.className = 'yer';
+        const sehir = document.createElement('b'); sehir.textContent = h.sehir;
+        const ulke = document.createElement('span'); ulke.textContent = h.ulke;
+        yer.append(sehir, ulke);
+        const sure = document.createElement('span'); sure.className = 'sure';
+        sure.textContent = h.dk ? gercekSure(h) : '';
+        d.append(kod, yer, sure);
+        d.addEventListener('click', () => havalimaniSec(h.kod));
+        return d;
+      }));
+      liste.parentElement.scrollTop = 0;
+    }
+    liste.querySelectorAll('.ucus').forEach((x) => x.setAttribute('aria-pressed', String(!!varis && x.dataset.kod === varis.kod)));
+  }
   function listeyeGec() {
-    if (document.body.classList.contains('liste-modu')) return;
+    if (listeModu()) return;
     document.body.classList.add('liste-modu');
     haritayiGuncelle = () => {};
     $('ipucu').hidden = true;
     $('yukleniyor').hidden = true;
     $('harita-notu').textContent = 'Harita yüklenemedi, uçuşunu listeden seç. ';
-    UCUSLAR.forEach((r) => {
-      const d = document.createElement('button');
-      d.type = 'button'; d.className = 'ucus';
-      const kod = document.createElement('span'); kod.className = 'kod'; kod.textContent = r.kod;
-      const yer = document.createElement('span'); yer.className = 'yer';
-      const sehir = document.createElement('b'); sehir.textContent = r.kalkis === KALKIS ? r.sehir : r.kalkis.sehir + ' → ' + r.sehir;
-      const ulke = document.createElement('span'); ulke.textContent = r.ulke;
-      yer.append(sehir, ulke);
-      const sure = document.createElement('span'); sure.className = 'sure';
-      sure.textContent = (r.gercek ? '' : '~') + sureYaz(r.dk);
-      d.append(kod, yer, sure);
-      d.addEventListener('click', () => rotaSec(r));
-      liste.append(d);
-    });
     liste.hidden = false;
     secimiGoster();
   }
@@ -296,24 +314,21 @@
     })();
     const sahne = viewer.scene, tuval = viewer.canvas;
     const renk = (r) => Cesium.Color.fromCssColorString(r);
-    const SARI = renk('#F5B547'), MAVI = renk('#2563EB'), KOYU = renk('#0B1530'), SOLUK = renk('#7C8AA8').withAlpha(.45);
+    const SARI = renk('#F5B547'), MAVI = renk('#2563EB'), KOYU = renk('#0B1530'), GRI = renk('#8B93A3');
 
     // Her havalimanı bir nokta ve bir kod etiketi
     const noktalar = sahne.primitives.add(new Cesium.PointPrimitiveCollection());
     const etiketler = sahne.primitives.add(new Cesium.LabelCollection());
-    const merkezler = [...new Map(UCUSLAR.map((r) => [r.kalkis.kod, r.kalkis])).values()];
     const alanlar = new Map();
-    [...merkezler, ...UCUSLAR].forEach((h) => {
-      if (alanlar.has(h.kod)) return;
+    Object.values(HAVALIMANLARI).forEach((h) => {
       const position = Cesium.Cartesian3.fromDegrees(h.boylam, h.enlem);
       alanlar.set(h.kod, {
-        h, position, merkezMi: merkezler.includes(h),
+        h, position,
         nokta: noktalar.add({ position }),
         etiket: etiketler.add({ position, text: h.kod, font: '600 13px Inter, sans-serif', fillColor: KOYU, outlineColor: Cesium.Color.WHITE, outlineWidth: 4,
           style: Cesium.LabelStyle.FILL_AND_OUTLINE, horizontalOrigin: Cesium.HorizontalOrigin.CENTER, pixelOffset: new Cesium.Cartesian2(0, 20) })
       });
     });
-    const merkezdenBul = (kod) => UCUSLAR.find((r) => r.kod === kod && r.kalkis.kod === merkez.kod);
 
     // Seçilen rota: uçuş ekranındaki gibi büyük daire boyunca sarı çizgi
     let cizgi = [];
@@ -324,73 +339,78 @@
       return Array.from({ length: 65 }, (_, i) => { const c = g.interpolateUsingFraction(i / 64); return Cesium.Cartesian3.fromRadians(c.longitude, c.latitude); });
     }
 
-    // Merkez değişince harita, oradan uçulan yerleri gösterecek şekilde kayar
-    function merkezeOdaklan(sure) {
+    // Yeni kalkış seçilince harita oradan uçulan yerleri, kalkış seçilirken bütün havalimanlarını gösterir
+    function odaklan(sure) {
       // Dar ekranda noktalar üst üste binmesin diye İstanbul için Türkiye ve çevresi gösterilir
-      if (merkez.kod === KALKIS.kod && tuval.clientWidth < 600) {
+      if (kalkis && kalkis.kod === KALKIS.kod && tuval.clientWidth < 600) {
         viewer.camera.flyTo({ duration: sure, destination: Cesium.Rectangle.fromDegrees(24, 32, 45, 46) });
         return;
       }
-      const h = [merkez, ...UCUSLAR.filter((r) => r.kalkis.kod === merkez.kod)];
+      const h = kalkis ? [kalkis, ...kalkisUcuslari(kalkis.kod)] : Object.values(HAVALIMANLARI);
       const b = h.map((x) => x.boylam), e = h.map((x) => x.enlem);
       viewer.camera.flyTo({ duration: sure, destination: Cesium.Rectangle.fromDegrees(Math.min(...b) - 1, Math.min(...e) - 1, Math.max(...b) + 1, Math.max(...e) + 1) });
     }
 
-    let sonMerkez = merkez.kod;
+    let sonKalkis = kalkis;
     haritayiGuncelle = () => {
       const secili = seciliRota();
       alanlar.forEach((a, kod) => {
-        const vurgulu = kod === merkez.kod || (secilen && kod === secilen.kod);
-        const acik = a.merkezMi || !!merkezdenBul(kod);
-        // Yön değiştirildiyse seçili iki noktanın renkleri de yer değiştirir: kalkış mavi, varış sarı
-        const mavi = secili && vurgulu ? kod === secili.kalkis.kod : a.merkezMi;
-        a.nokta.color = mavi ? MAVI : acik ? SARI : SOLUK;
-        a.nokta.outlineColor = !acik ? Cesium.Color.TRANSPARENT : mavi ? Cesium.Color.WHITE : KOYU;
-        a.nokta.outlineWidth = vurgulu ? 3 : acik ? 1.5 : 0;
-        a.nokta.pixelSize = vurgulu ? 16 : acik ? 11 : 6;
+        const kalkisMi = !!kalkis && kod === kalkis.kod;
+        const vurgulu = kalkisMi || (!!varis && kod === varis.kod);
+        const acik = vurgulu || secilebilir(kod);
+        // Kalkış mavi, gidilebilen yerler sarı, uçuş olmayanlar gri
+        a.nokta.color = kalkisMi ? MAVI : acik ? SARI : GRI;
+        a.nokta.outlineColor = kalkisMi || !acik ? Cesium.Color.WHITE : KOYU;
+        a.nokta.outlineWidth = vurgulu ? 3 : acik ? 1.5 : 1;
+        a.nokta.pixelSize = vurgulu ? 16 : acik ? 11 : 8;
         a.etiket.show = acik;
         // Kodlar yakınlaşınca görünür; seçili olanlar her zaman görünür
         a.etiket.distanceDisplayCondition = vurgulu ? undefined : new Cesium.DistanceDisplayCondition(0, 700000);
       });
       cizgi = cizgiHesapla(secili);
-      if (sonMerkez !== merkez.kod) { sonMerkez = merkez.kod; merkezeOdaklan(0.8); }
+      // Yön değiştirilince görünüm yerinde kalır; yalnızca yeni kalkış seçerken kayar
+      if (sonKalkis !== kalkis) { sonKalkis = kalkis; if (!secili) odaklan(0.8); }
       sahne.requestRender();
     };
 
-    // İmlece en yakın seçilebilir havalimanı
+    // İmlece en yakın havalimanı; seçilebilir olanlar gri olanlardan önce gelir
     function enYakin(konum, sinir) {
-      let bulunan = null, enAz = sinir;
-      alanlar.forEach((a, kod) => {
-        if (!a.merkezMi && !merkezdenBul(kod)) return;
-        const p = Cesium.SceneTransforms.worldToWindowCoordinates(sahne, a.position);
-        const u = p ? Math.hypot(p.x - konum.x, p.y - konum.y) : Infinity;
-        if (u < enAz) { enAz = u; bulunan = { a, p }; }
-      });
-      return bulunan;
+      const ara = (uygun) => {
+        let bulunan = null, enAz = sinir;
+        alanlar.forEach((a, kod) => {
+          if (!uygun(kod)) return;
+          const p = Cesium.SceneTransforms.worldToWindowCoordinates(sahne, a.position);
+          const u = p ? Math.hypot(p.x - konum.x, p.y - konum.y) : Infinity;
+          if (u < enAz) { enAz = u; bulunan = { h: a.h, p }; }
+        });
+        return bulunan;
+      };
+      return ara(secilebilir) || ara(() => true);
+    }
+    function ipucuGoster(b) {
+      ipucu.hidden = !b;
+      if (!b) return;
+      const r = kalkis && rotaBul(kalkis.kod, b.h.kod);
+      ipucu.textContent = b.h.sehir + (r ? ' · ' + gercekSure(r) : !kalkis ? '' : b.h.kod === kalkis.kod ? ' · kalkış' : ' · ' + kalkis.sehir + ' ile uçuş yok');
+      ipucu.style.left = b.p.x + 'px'; ipucu.style.top = b.p.y + 'px';
     }
     const girdi = viewer.screenSpaceEventHandler;
     const ipucu = $('ipucu');
     girdi.setInputAction((o) => {
       const b = enYakin(o.position, 22);
-      if (!b) return;
-      if (!b.a.merkezMi) rotaSec(merkezdenBul(b.a.h.kod));
-      else if (b.a.h.kod !== merkez.kod) merkezSec(b.a.h);
+      if (b) havalimaniSec(b.h.kod);
+      ipucuGoster(b);
     }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
     girdi.setInputAction((o) => {
       const b = enYakin(o.endPosition, 16);
-      tuval.style.cursor = b ? 'pointer' : '';
-      ipucu.hidden = !b;
-      if (!b) return;
-      const r = merkezdenBul(b.a.h.kod);
-      ipucu.textContent = b.a.h.sehir + ' · ' + (r ? (r.gercek ? '' : '~') + sureYaz(r.dk) : 'kalkış');
-      ipucu.style.left = b.p.x + 'px'; ipucu.style.top = b.p.y + 'px';
+      tuval.style.cursor = b && secilebilir(b.h.kod) ? 'pointer' : '';
+      ipucuGoster(b);
     }, Cesium.ScreenSpaceEventType.MOUSE_MOVE);
     const ipucuGizle = () => { ipucu.hidden = true; };
     tuval.addEventListener('pointerleave', ipucuGizle);
     viewer.camera.moveStart.addEventListener(ipucuGizle);
-    $('istanbula-don').addEventListener('click', () => merkezSec(KALKIS));
 
-    merkezeOdaklan(0);
+    odaklan(0);
     haritayiGuncelle();
     return () => katman.ready && sahne.globe.tilesLoaded;
   }
@@ -462,7 +482,7 @@
   function biletiKapat() {
     const perde = document.getElementById('bilet-perde');
     perde.className = 'bilet-perde'; perde.hidden = true;
-    basla.disabled = !secilen;
+    basla.disabled = !seciliRota();
   }
   // Geri tuşuyla sayfaya dönülünce kart kapalı ve buton açık olsun
   window.addEventListener('pageshow', (e) => {
@@ -470,9 +490,10 @@
   });
 
   basla.addEventListener('click', () => {
-    if (!secilen) return;
+    if (!seciliRota()) return;
     const adres = new URL('ucus-harita.html', location.href);
     const rota = seciliRota(), dk = ozel ? ozelDakika() : rota.dk;
+    adres.searchParams.set('v', SURUM);
     adres.searchParams.set('hedef', rota.kod);
     adres.searchParams.set('kalkis', rota.kalkis.kod);
     if (ozel) adres.searchParams.set('sure', dk);

@@ -7,9 +7,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
 <link href="https://cesium.com/downloads/cesiumjs/releases/1.148/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
 <script src="https://cesium.com/downloads/cesiumjs/releases/1.148/Build/Cesium/Cesium.js"></script>
-<script src="harita-ayar.js"></script>
-<script src="rotalar.js"></script>
-<script src="anons.js"></script>
+<script src="harita-ayar.js?v=20261225-2"></script>
+<script src="rotalar.js?v=20261225-2"></script>
+<script src="anons.js?v=20261225-2"></script>
 <style>
   /* Renkler: koyu tema varsayılan, "Koyu" düğmesi açık temaya geçirir */
   :root {
@@ -144,7 +144,7 @@
   const adresAyar = new URLSearchParams(location.search);
   const hedefKod = adresAyar.get('hedef');
   const kalkisKod = adresAyar.get('kalkis') || KALKIS.kod;
-  const VARIS = rotaBul(kalkisKod, hedefKod) || ROTALAR.find((r) => r.kod === 'ADB');
+  const VARIS = rotaBul(kalkisKod, hedefKod) || rotaBul(KALKIS.kod, 'ADB');
   const ROTA_KALKIS = VARIS.kalkis;
   // Odak süresi = uçuşun gerçek süresi. Ana sayfada bu uçuş için "Özel süre" açıldıysa ?sure=.. kullanılır.
   const ozelSure = Math.round(Number(adresAyar.get('sure')));
