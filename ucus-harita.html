@@ -77,9 +77,6 @@
   /* Haritanın telif satırı en altta görünür kalır */
   .cesium-viewer-bottom { z-index: 3; }
 
-  /* Harita gizliyken yalnızca zemin rengi kalır */
-  body.harita-kapali #harita { display: none; }
-
   /* Sade mod: harita ve kontroller gizlenir, süre paneli kalır */
   body.sade #harita, body.sade .ust-panel { display: none; }
   .sade-ipucu, .sade-cikis { display: none; }
@@ -116,8 +113,7 @@
   </div>
   <div class="dugmeler">
     <button class="dugme" id="btn-ses" type="button" aria-pressed="false">Ses</button>
-    <button class="dugme" id="btn-harita" type="button" aria-pressed="true">Harita</button>
-    <button class="dugme" id="btn-uydu" type="button" aria-pressed="false" hidden>Uydu</button>
+    <button class="dugme" id="btn-uydu" type="button" aria-pressed="true" hidden>Uydu</button>
     <button class="dugme" id="btn-tam" type="button" aria-pressed="false">Tam ekran</button>
     <button class="dugme" id="btn-sade" type="button" aria-pressed="false">Sade</button>
     <button class="dugme" id="btn-tema" type="button" aria-pressed="true">Koyu</button>
@@ -339,13 +335,6 @@
     motoruGuncelle();
   });
 
-  // ---------- Harita göster / gizle ----------
-  const btnHarita = $('btn-harita');
-  btnHarita.addEventListener('click', () => {
-    const kapali = document.body.classList.toggle('harita-kapali');
-    btnHarita.setAttribute('aria-pressed', String(!kapali));
-  });
-
   // ---------- Tam ekran ----------
   const btnTam = $('btn-tam');
   // Safari eski önekli (webkit) adları kullanır; iPhone tam ekranı hiç desteklemez
@@ -459,7 +448,7 @@
       billboard: { image: 'data:image/svg+xml,' + encodeURIComponent(ucakSvg), rotation: new Cesium.CallbackProperty(() => -yonAl(ilerleme()), false), alignedAxis: Cesium.Cartesian3.ZERO }
     });
 
-    // Üç katmandan biri gösterilir: koyu temada koyu harita, açık temada Google yol haritası, "Uydu" açıkken uydu
+    // Üç katmandan biri gösterilir: varsayılan uydu; "Uydu" kapatılınca koyu temada koyu harita, açık temada Google yol haritası
     let acikKatman, uyduKatmanlari;
     const btnUydu = $('btn-uydu');
     btnUydu.hidden = false;
