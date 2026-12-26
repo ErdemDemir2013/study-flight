@@ -23,7 +23,7 @@ Bir rota seç, kalkışa geç ve iniş yapana kadar odaklan.
 - 🔁 **Yön değiştirme:** Kalkış ve varışı tek düğmeyle yer değiştir
 - ⏸️ **Kontroller:** Duraklat / devam et, erken bitir, süreyi düzenle
 - 🔊 **Kabin sesi:** Arka planda sakin bir uğultu
-- 🌓 **Görünüm:** Koyu / açık tema, sade mod, tam ekran, haritayı gizleme
+- 🌓 **Görünüm:** Uydu görünümü (varsayılan), koyu / açık tema, haritayı gizleyen sade mod, tam ekran
 - 📱 **Duyarlı tasarım:** Telefonda dikey, geniş ekranda yatay düzen
 - 🎧 **Dikkat dağıtıcı ögeler yok:** Sade ve minimalist tasarım
 ## Süreler hakkında
