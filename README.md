@@ -42,6 +42,7 @@ Havalimanları arasındaki uçuşlar ve süreleri [airline-route-data](https://g
 | `harita-ayar.js` | Haritaların ortak ayarları (Cesium ion anahtarı) |
 | `harita-ciz.js` | Koyu haritayı çizen kod (renkler ve yazı biçimleri) |
 | `harita-veri.js`, `harita/` | Koyu haritanın verisi ve arazi dokusu ([Natural Earth](https://www.naturalearthdata.com/), kamu malı) |
+| `harita/uydu/` | Uydu görünümünün karoları ([NASA Blue Marble](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/), keskinleştirilmiş) |
 
 ## Yerelde çalıştırma
 
