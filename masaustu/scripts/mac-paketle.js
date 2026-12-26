@@ -59,7 +59,14 @@ function uygulamaDosyalari() {
   ekle(path.join(KOK, 'main.js'), 'main.js');
   const pj = { name: paket.name, productName: paket.productName, version: paket.version, main: 'main.js', description: paket.description };
   liste.push({ veri: Buffer.from(JSON.stringify(pj, null, 2)), zipYolu: 'package.json' });
-  for (const ad of fs.readdirSync(path.join(KOK, 'web'))) ekle(path.join(KOK, 'web', ad), 'web/' + ad);
+  // Alt klasörler (harita/...) dahil bütün web dosyaları
+  const klasorEkle = (yerel, zipYolu) => {
+    for (const g of fs.readdirSync(yerel, { withFileTypes: true })) {
+      if (g.isDirectory()) klasorEkle(path.join(yerel, g.name), zipYolu + '/' + g.name);
+      else ekle(path.join(yerel, g.name), zipYolu + '/' + g.name);
+    }
+  };
+  klasorEkle(path.join(KOK, 'web'), 'web');
   return liste;
 }
 
@@ -98,7 +105,7 @@ async function paketle({ arch, ad }) {
   console.log(`Electron ${ELECTRON_SURUM} darwin-${arch} indiriliyor (önbellekte varsa kullanılır)...`);
   const kaynakZip = await downloadArtifact({ version: ELECTRON_SURUM, artifactName: 'electron', platform: 'darwin', arch });
 
-  const hedefYol = path.join(CIKTI, `Calisma-Ucusu-1.2-macOS-${ad}.zip`);
+  const hedefYol = path.join(CIKTI, `Calisma-Ucusu-1.3-macOS-${ad}.zip`);
   const cikis = new yazl.ZipFile();
   const yaz = fs.createWriteStream(hedefYol);
   const bitti = new Promise((coz, red) => { yaz.on('close', coz); yaz.on('error', red); });

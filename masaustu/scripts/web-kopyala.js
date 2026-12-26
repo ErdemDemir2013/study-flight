@@ -12,5 +12,13 @@ for (const ad of DOSYALAR) {
   fs.copyFileSync(path.join(KAYNAK, ad), path.join(HEDEF, ad));
   console.log('kopyalandı:', ad);
 }
-fs.cpSync(path.join(KAYNAK, 'harita'), path.join(HEDEF, 'harita'), { recursive: true });
+// fs.cpSync kullanılmaz: Windows'ta yolda Türkçe karakter (ör. "İ") varsa Node 22'de EIO hatası verir
+function klasorKopyala(kaynak, hedef) {
+  fs.mkdirSync(hedef, { recursive: true });
+  for (const g of fs.readdirSync(kaynak, { withFileTypes: true })) {
+    const k = path.join(kaynak, g.name), h = path.join(hedef, g.name);
+    if (g.isDirectory()) klasorKopyala(k, h); else fs.copyFileSync(k, h);
+  }
+}
+klasorKopyala(path.join(KAYNAK, 'harita'), path.join(HEDEF, 'harita'));
 console.log('kopyalandı: harita/');
