@@ -157,7 +157,6 @@
 <script>
   if (window.Cesium) Cesium.Ion.defaultAccessToken = ION_ANAHTARI;
 
-  const UYDU_VARLIK_ID = 2;          // Bing Maps Aerial (her ion hesabında hazır gelir)
   // Ana sayfada seçilen uçuş (adres satırındaki ?hedef=..). Kalkış ve rotalar rotalar.js dosyasında.
   const adresAyar = new URLSearchParams(location.search);
   const hedefKod = adresAyar.get('hedef');
@@ -403,6 +402,12 @@
   function haritayiKur() {
     const koyuMu = () => !document.body.classList.contains('acik');
     const katmanOlustur = (id) => Cesium.ImageryLayer.fromProviderAsync(Cesium.IonImageryProvider.fromAssetId(id));
+    // Uydu: harita/uydu klasöründeki, rengi ayarlanmış Blue Marble karoları (Cesium ion kotası kullanmaz).
+    // Dünyanın tamamı 4. düzeye kadar, uçuşların geçtiği bölge (Avrupa ve çevresi) 7. düzeye kadar ayrıntılı.
+    const uyduKarolari = (enFazla, bolge) => new Cesium.ImageryLayer(new Cesium.UrlTemplateImageryProvider({
+      url: 'harita/uydu/{z}/{x}/{y}.webp', tileWidth: 512, tileHeight: 512, maximumLevel: enFazla,
+      rectangle: bolge, credit: 'NASA Earth Observatory'
+    }));
     const koyuKatman = koyuHarita.katman();
     const viewer = new Cesium.Viewer('harita', {
       sceneMode: Cesium.SceneMode.SCENE2D,
@@ -455,7 +460,7 @@
     });
 
     // Üç katmandan biri gösterilir: koyu temada koyu harita, açık temada Google yol haritası, "Uydu" açıkken uydu
-    let acikKatman, uyduKatmani;
+    let acikKatman, uyduKatmanlari;
     const btnUydu = $('btn-uydu');
     btnUydu.hidden = false;
     btnUydu.addEventListener('click', () => {
@@ -466,9 +471,12 @@
     // "Koyu" düğmesi haritayı ve kod etiketlerini de koyu / açık yapar
     haritaTemasi = () => {
       const uydu = btnUydu.getAttribute('aria-pressed') === 'true';
-      if (uydu && !uyduKatmani) viewer.imageryLayers.add(uyduKatmani = katmanOlustur(UYDU_VARLIK_ID));
+      if (uydu && !uyduKatmanlari) {
+        uyduKatmanlari = [uyduKarolari(4), uyduKarolari(7, Cesium.Rectangle.fromDegrees(-22.5, 21.95, 56.25, 70.6))];
+        uyduKatmanlari.forEach((k) => viewer.imageryLayers.add(k));
+      }
       if (!uydu && !koyuMu() && !acikKatman) viewer.imageryLayers.add(acikKatman = katmanOlustur(HARITA_VARLIK_ID));
-      if (uyduKatmani) uyduKatmani.show = uydu;
+      if (uyduKatmanlari) uyduKatmanlari.forEach((k) => { k.show = uydu; });
       if (acikKatman) acikKatman.show = !uydu && !koyuMu();
       koyuKatman.show = yerAdlari.show = !uydu && koyuMu();
       const lacivert = Cesium.Color.fromCssColorString('#0B1530'), beyaz = Cesium.Color.WHITE;
