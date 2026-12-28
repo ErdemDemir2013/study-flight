@@ -260,7 +260,8 @@
 
   $('yon-degistir').addEventListener('click', () => { [kalkis, varis] = [varis, kalkis]; secimiGoster(); });
   $('kalkis-degistir').addEventListener('click', () => { kalkis = varis = null; secimiGoster(); });
-  $('ozel').addEventListener('click', () => { ozel = !ozel; secimiGoster(); if (ozel) ozelDk.focus(); });
+  // Dokunmatikte otomatik odaklanma yok: iPad'de (PWA) koddan verilen odak imleci gösterip klavyeyi açmıyor
+  $('ozel').addEventListener('click', () => { ozel = !ozel; secimiGoster(); if (ozel && !matchMedia('(pointer: coarse)').matches) ozelDk.focus(); });
   ozelDk.addEventListener('input', secimiGoster);
   ozelDk.addEventListener('change', () => { ozelDk.value = ozelDakika(); secimiGoster(); });
 
