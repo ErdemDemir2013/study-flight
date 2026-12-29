@@ -7,7 +7,7 @@
 **🇹🇷 Çalışma süreni bir uçuşa dönüştüren odak zamanlayıcısı**<br>
 **🇬🇧 A focus timer that turns your study session into a flight**
 
-![Sürüm / Version](https://img.shields.io/badge/s%C3%BCr%C3%BCm%20%2F%20version-1.3-F5B547)
+![Sürüm / Version](https://img.shields.io/badge/s%C3%BCr%C3%BCm%20%2F%20version-1.4-F5B547)
 ![Web](https://img.shields.io/badge/web-GitHub%20Pages-2563EB)
 ![Windows](https://img.shields.io/badge/Windows-x64-0B1530)
 ![macOS](https://img.shields.io/badge/macOS-Apple%20Silicon%20%7C%20Intel-0B1530)
@@ -138,13 +138,13 @@ Ekran telefona göre dikey düzene geçer. Tarayıcının **Ana ekrana ekle** se
 
 <a id="tr-masaustu"></a>
 
-## 💾 Masaüstü uygulaması (1.3)
+## 💾 Masaüstü uygulaması (1.4)
 
 | Sistem | İndir | Boyut |
 |---|---|:---:|
-| 🪟 Windows (64 bit) | [Calisma-Ucusu-1.3-Windows.exe](https://github.com/ErdemDemir2013/study-flight/releases/download/v1.3_win/Calisma-Ucusu-1.3-Windows.exe) | 131 MB |
-| 🍎 macOS, Apple Silicon (M serisi) | [Calisma-Ucusu-1.3-macOS-AppleSilicon.zip](https://github.com/ErdemDemir2013/study-flight/releases/download/v1.3_mac/Calisma-Ucusu-1.3-macOS-AppleSilicon.zip) | 144 MB |
-| 🍎 macOS, Intel | [Calisma-Ucusu-1.3-macOS-Intel.zip](https://github.com/ErdemDemir2013/study-flight/releases/download/v1.3_mac/Calisma-Ucusu-1.3-macOS-Intel.zip) | 147 MB |
+| 🪟 Windows (64 bit) | [Calisma-Ucusu-1.4-Windows.exe](https://github.com/ErdemDemir2013/study-flight/releases/download/v1.4_win/Calisma-Ucusu-1.4-Windows.exe) | 131 MB |
+| 🍎 macOS, Apple Silicon (M serisi) | [Calisma-Ucusu-1.4-macOS-AppleSilicon.zip](https://github.com/ErdemDemir2013/study-flight/releases/download/v1.4_mac/Calisma-Ucusu-1.4-macOS-AppleSilicon.zip) | 144 MB |
+| 🍎 macOS, Intel | [Calisma-Ucusu-1.4-macOS-Intel.zip](https://github.com/ErdemDemir2013/study-flight/releases/download/v1.4_mac/Calisma-Ucusu-1.4-macOS-Intel.zip) | 147 MB |
 
 **🪟 Windows:** Kurulum gerekmez, dosyayı çift tıklayıp aç.
 
@@ -359,13 +359,13 @@ The layout switches to portrait on phones. Use your browser's **Add to Home Scre
 
 <a id="en-desktop"></a>
 
-## 💾 Desktop app (1.3)
+## 💾 Desktop app (1.4)
 
 | System | Download | Size |
 |---|---|:---:|
-| 🪟 Windows (64-bit) | [Calisma-Ucusu-1.3-Windows.exe](https://github.com/ErdemDemir2013/study-flight/releases/download/v1.3_win/Calisma-Ucusu-1.3-Windows.exe) | 131 MB |
-| 🍎 macOS, Apple Silicon (M series) | [Calisma-Ucusu-1.3-macOS-AppleSilicon.zip](https://github.com/ErdemDemir2013/study-flight/releases/download/v1.3_mac/Calisma-Ucusu-1.3-macOS-AppleSilicon.zip) | 144 MB |
-| 🍎 macOS, Intel | [Calisma-Ucusu-1.3-macOS-Intel.zip](https://github.com/ErdemDemir2013/study-flight/releases/download/v1.3_mac/Calisma-Ucusu-1.3-macOS-Intel.zip) | 147 MB |
+| 🪟 Windows (64-bit) | [Calisma-Ucusu-1.4-Windows.exe](https://github.com/ErdemDemir2013/study-flight/releases/download/v1.4_win/Calisma-Ucusu-1.4-Windows.exe) | 131 MB |
+| 🍎 macOS, Apple Silicon (M series) | [Calisma-Ucusu-1.4-macOS-AppleSilicon.zip](https://github.com/ErdemDemir2013/study-flight/releases/download/v1.4_mac/Calisma-Ucusu-1.4-macOS-AppleSilicon.zip) | 144 MB |
+| 🍎 macOS, Intel | [Calisma-Ucusu-1.4-macOS-Intel.zip](https://github.com/ErdemDemir2013/study-flight/releases/download/v1.4_mac/Calisma-Ucusu-1.4-macOS-Intel.zip) | 147 MB |
 
 **🪟 Windows:** no installation needed, just double-click the file.
 
