@@ -14,6 +14,7 @@
 <script src="harita-ayar.js?v=20261225-5"></script>
 <script src="harita-veri.js?v=20261225-5"></script>
 <script src="harita-ciz.js?v=20261225-5"></script>
+<script src="pencere.js?v=20261229-1"></script>
 <script src="rotalar.js?v=20261225-5"></script>
 <script src="anons.js?v=20261225-5"></script>
 <style>
@@ -77,8 +78,21 @@
   /* Haritanın telif satırı en altta görünür kalır */
   .cesium-viewer-bottom { z-index: 3; }
 
+  /* Pencere görünüşü (pencere.js): kabin duvarı ve pencerelerin arkasındaki 3B görüntü */
+  #pencere { position: fixed; inset: 0; overflow: hidden; --duvar-1: #1A2748; --duvar-2: #0D1733; --cerceve-1: #33436F; --cerceve-2: #1D2A50; --oyuk: #131E3E; --conta: #070D20; }
+  body.acik #pencere { --duvar-1: #F3F4F6; --duvar-2: #D5DAE3; --cerceve-1: #FFFFFF; --cerceve-2: #E3E7EE; --oyuk: #C9CFDA; --conta: #8D97A8; }
+  #pencere[hidden] { display: none; }
+  .cam { position: absolute; background: linear-gradient(#3F7FC4, #7FB2E0 calc(var(--ufuk) * .55), #DCEBF5 var(--ufuk)); }
+  .cam::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent calc(var(--ufuk) - 5%), rgba(220, 235, 245, .95) var(--ufuk), rgba(190, 215, 235, .5) calc(var(--ufuk) + 9%), rgba(170, 200, 228, .16) calc(var(--ufuk) + 28%), rgba(160, 195, 225, .06)); }
+  .cam .cesium-widget, .cam canvas { width: 100%; height: 100%; display: block; }
+  .duvar { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .duvar-1 { stop-color: var(--duvar-1); } .duvar-2 { stop-color: var(--duvar-2); }
+  .cerceve-1 { stop-color: var(--cerceve-1); } .cerceve-2 { stop-color: var(--cerceve-2); }
+  .oyuk { fill: var(--oyuk); } .cerceve { fill: url(#cerceve-renk); }
+  .conta { fill: none; stroke: var(--conta); stroke-width: 4; }
+
   /* Sade mod: harita ve kontroller gizlenir, süre paneli kalır */
-  body.sade #harita, body.sade .ust-panel { display: none; }
+  body.sade #harita, body.sade #pencere, body.sade .ust-panel { display: none; }
   .sade-ipucu, .sade-cikis { display: none; }
   body.sade .sade-ipucu { display: block; position: fixed; top: 24px; left: 0; right: 0; margin: 0; text-align: center; font-size: 13px; color: var(--soluk); }
   body.sade .sade-cikis { display: block; position: fixed; right: 18px; top: 18px; z-index: 3; }
@@ -106,6 +120,11 @@
 </head>
 <body>
 <div id="harita" aria-label="Uçuş haritası"></div>
+<div id="pencere" aria-label="Uçak penceresinden görünüş" hidden>
+  <div class="cam"></div>
+  <svg class="duvar" aria-hidden="true"></svg>
+  <div class="telif cesium-viewer-bottom"></div>
+</div>
 <div class="ust-panel">
   <div class="ust">
     <button class="dugme" id="btn-bitir" type="button">Bitir</button>
@@ -114,6 +133,7 @@
   <div class="dugmeler">
     <button class="dugme" id="btn-ses" type="button" aria-pressed="false">Ses</button>
     <button class="dugme" id="btn-uydu" type="button" aria-pressed="true" hidden>Uydu</button>
+    <button class="dugme" id="btn-pencere" type="button" aria-pressed="false" hidden>Pencere</button>
     <button class="dugme" id="btn-tam" type="button" aria-pressed="false">Tam ekran</button>
     <button class="dugme" id="btn-sade" type="button" aria-pressed="false">Sade</button>
     <button class="dugme" id="btn-tema" type="button" aria-pressed="true">Koyu</button>
@@ -397,6 +417,7 @@
       url: 'harita/uydu/{z}/{x}/{y}.webp', tileWidth: 512, tileHeight: 512, maximumLevel: enFazla,
       rectangle: bolge, credit: 'NASA Earth Observatory'
     }));
+    const uyduKatmanlariOlustur = () => [uyduKarolari(4), uyduKarolari(7, Cesium.Rectangle.fromDegrees(-22.5, 21.95, 56.25, 70.6))];
     const koyuKatman = koyuHarita.katman();
     const viewer = new Cesium.Viewer('harita', {
       sceneMode: Cesium.SceneMode.SCENE2D,
@@ -461,7 +482,7 @@
     haritaTemasi = () => {
       const uydu = btnUydu.getAttribute('aria-pressed') === 'true';
       if (uydu && !uyduKatmanlari) {
-        uyduKatmanlari = [uyduKarolari(4), uyduKarolari(7, Cesium.Rectangle.fromDegrees(-22.5, 21.95, 56.25, 70.6))];
+        uyduKatmanlari = uyduKatmanlariOlustur();
         uyduKatmanlari.forEach((k) => viewer.imageryLayers.add(k));
       }
       if (!uydu && !koyuMu() && !acikKatman) viewer.imageryLayers.add(acikKatman = katmanOlustur(HARITA_VARLIK_ID));
@@ -473,14 +494,40 @@
     };
     haritaTemasi();
 
+    // Pencere: harita yerine uçağın penceresinden dışarısı görünür; tekrar basınca haritaya dönülür
+    let pencere = null;
+    const btnPencere = $('btn-pencere');
+    btnPencere.hidden = false;
+    btnPencere.addEventListener('click', () => {
+      const acik = btnPencere.getAttribute('aria-pressed') !== 'true';
+      $('pencere').hidden = !acik;
+      if (acik && !pencere) {
+        try {
+          pencere = pencereGorunusu.kur({
+            kutu: $('pencere'), katmanlar: uyduKatmanlariOlustur(), yon: yonAl,
+            konum: (t) => rota.interpolateUsingFraction(t),
+            // Sayaç saniyede dört kez ilerler; görüntü akıcı kaysın diye aradaki süre de eklenir
+            ilerleme: () => Math.min((gecenMs + (sonTik === null ? 0 : performance.now() - sonTik)) / toplamMs, 1),
+            alan: bosAlan
+          });
+        } catch (hata) { console.error(hata); $('pencere').hidden = true; btnPencere.hidden = true; return; }
+      }
+      btnPencere.setAttribute('aria-pressed', String(acik));
+      btnUydu.hidden = acik; // pencereden hep uydu görüntüsü görünür
+      viewer.useDefaultRenderLoop = !acik;
+      pencere.calistir(acik);
+      if (acik) pencere.yerlestir();
+    });
+
     // Rotayı üstteki düğmelerle süre paneli arasında kalan boş alana sığdır.
     // Pencere boyutu değişince harita kısa bir geçişle yeniden ortalanır.
     const izdusum = viewer.scene.mapProjection;
     const duz = (h) => izdusum.project(Cesium.Cartographic.fromDegrees(h.boylam, h.enlem));
+    const bosAlan = () => ({ ust: document.querySelector('.ust-panel').getBoundingClientRect().bottom, alt: $('sure-panel').getBoundingClientRect().top });
     const ortala = (sure) => {
       const w = viewer.canvas.clientWidth, h = viewer.canvas.clientHeight;
       if (!w || !h) return;
-      const ust = document.querySelector('.ust-panel').getBoundingClientRect().bottom, alt = $('sure-panel').getBoundingClientRect().top;
+      const { ust, alt } = bosAlan();
       const a = duz(ROTA_KALKIS), b = duz(VARIS);
       const bosEn = Math.max(w * 0.76, 120), bosBoy = Math.max((alt - ust) * 0.7, 60);
       // metre / piksel; çok kısa rotalarda harita fazla yakınlaşmasın diye en az 180 km'lik alan gösterilir
@@ -497,6 +544,7 @@
     };
     if (window.ResizeObserver) new ResizeObserver(yenidenOrtala).observe($('harita'));
     else window.addEventListener('resize', yenidenOrtala);
+    window.addEventListener('resize', () => { if (pencere && !$('pencere').hidden) pencere.yerlestir(); });
 
     // Sayfa dosyadan (file://) açıldıysa bazı tarayıcılar (Edge, Chrome) haritanın yardımcı betiklerini engeller
     if (location.protocol === 'file:') {
