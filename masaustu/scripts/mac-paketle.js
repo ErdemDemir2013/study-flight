@@ -105,7 +105,7 @@ async function paketle({ arch, ad }) {
   console.log(`Electron ${ELECTRON_SURUM} darwin-${arch} indiriliyor (önbellekte varsa kullanılır)...`);
   const kaynakZip = await downloadArtifact({ version: ELECTRON_SURUM, artifactName: 'electron', platform: 'darwin', arch });
 
-  const hedefYol = path.join(CIKTI, `Calisma-Ucusu-1.3-macOS-${ad}.zip`);
+  const hedefYol = path.join(CIKTI, `Calisma-Ucusu-1.4-macOS-${ad}.zip`);
   const cikis = new yazl.ZipFile();
   const yaz = fs.createWriteStream(hedefYol);
   const bitti = new Promise((coz, red) => { yaz.on('close', coz); yaz.on('error', red); });
